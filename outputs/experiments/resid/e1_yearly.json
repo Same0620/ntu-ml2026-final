@@ -1,0 +1,26 @@
+{
+ "b_mining": 0.24405123403681014,
+ "b_2023": 0.15429765342507865,
+ "control_ic_crossfit_2021_22": 0.10868922881416383,
+ "control_ic_walkforward_2023": 0.11026594402246134,
+ "rebuild_control": true,
+ "rank_by": "E",
+ "rules": {
+  "b_ratio": 1.5,
+  "ctrl_ratio": 0.8,
+  "b_biased": 0.15,
+  "ic_min": 0.03,
+  "t_min": 2.5,
+  "paired_t_min": 2.0
+ },
+ "n_columns": {
+  "fable": 31,
+  "features": 98,
+  "gp": 371,
+  "hand": 51,
+  "noise": 27,
+  "phoenix": 1430,
+  "random": 73,
+  "random_kept": 17
+ }
+}

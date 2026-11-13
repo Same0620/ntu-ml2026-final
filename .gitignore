@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- Large or rebuildable data (README.md "Setup" says how to get each one)
+# cached exchange / Yahoo responses, ~2 GB (refilled by the download scripts)
+data/raw/
+# the course zip, unzipped (python scripts/unpack_course_zip.py) and the zip itself (competition site)
+data/original/
+course/fin_pred_data.zip
+# wider training universe (scripts/build_wide.py), extra exchange datasets (scripts/backfill_extra.py parse)
+data/wide/
+data/live/extra/
+# factor value files (python scripts/factors.py build)
+data/factors/values/
+# model and prediction caches (scripts/backtest.py refits them)
+*.pkl
+outputs/logs/
+outputs/experiments/wide/validate*/
+# Yahoo hourly bars (python outputs/experiments/after_hours/fetch.py)
+outputs/experiments/after_hours/data/
+
+# ---- Not for a public repo
+# internship code with credentials: never commit
+ultra_foundry_copy.zip
+# other teams' scores, copied from the logged-in competition site, and analyses of them per team
+data/leaderboard/
+outputs/leaderboard/
+# our prediction files (a Phase 2 file pushed before 09:00 could be copied); the log has no predictions
+submissions/**/*.csv
+!submissions/phase2/log.csv
+
+# ---- Local secrets (the live-data key stays outside the repo)
+.env
+*.key
+secrets/
+
+# run logs (tracebacks carry local paths)
+*.log

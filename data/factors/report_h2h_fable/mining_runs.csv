@@ -1,0 +1,3 @@
+time,miner,n_tried,proposals,admitted,budget,rules,params,dry_run
+2026-11-11T19:29:54,hand,62,62,9,,,,False
+2026-11-11T19:30:56,fable,179,34,5,,,,False

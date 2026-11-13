@@ -1,0 +1,4 @@
+time,miner,n_tried,proposals,admitted,budget,rules,params,dry_run
+2026-11-11T19:07:19,gp,359,60,0,1500,,,False
+2026-11-11T19:26:53,phoenix,50,50,0,300,,,True
+2026-11-11T20:30:00,phoenix,17000,0,0,,,port-tuning-estimate(read-only harness: 300+2000+2000+3600+7716 + margin),True

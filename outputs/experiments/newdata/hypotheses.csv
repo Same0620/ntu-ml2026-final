@@ -1,0 +1,50 @@
+name,formula,family,hypothesis,sign
+dt_share,F0042 / F0005,daytrade,Stocks with a high day-trade share of yesterday's volume are retail-attention names that open rich and fade as day traders must flatten by the close; negative.,-1
+dt_share_z20,"ts_zscore(F0042 / F0005, 20)",daytrade,An abnormal jump in day-trade share marks a speculative attention spike whose buying pressure is front-loaded at the next open and unwinds intraday; negative.,-1
+dt_share_m20,"ts_mean(F0042 / F0005, 20)",daytrade,"Persistently day-traded stocks show the overnight-up / intraday-down tug of war (retail buys the open, sells into the close); negative.",-1
+dt_share_ind,ind_demean(F0042 / F0005),daytrade,Day-trade share relative to industry peers isolates stock-specific speculation from sector-wide waves; same fade; negative.,-1
+dt_pnl,(F0044 - F0043) / (F0044 + F0043),daytrade,"Day traders who won yesterday (sell value above buy value) return larger and chase the next open, and their round trips must close by 13:30; negative.",-1
+dt_pnl_d5,"decay_linear((F0044 - F0043) / F0007, 5)",daytrade,A week of day-trader profits in a stock recruits more intraday speculation that buys early and exits late; negative.,-1
+dt_px_vs_vwap,(F0043 + F0044) / (2 * F0042) / (F0007 / F0005) - 1,daytrade,"Day trades executed above the day's VWAP mean speculation was concentrated at the highs (chasing), leaving the price extended; negative.",-1
+dt_x_intraday,cs_rank(F0042 / F0005) * (F0004 / F0001 - 1),daytrade,"An intraday move made on mostly day-trade volume leaves no overnight position behind and is liquidity noise that reverses, unlike a move on position-taking volume; negative.",-1
+dt_flag,fill0(F0041),daytrade,"When sell-first day trading is suspended, intraday short-first pressure after the open is absent; weakly positive (regime flag, low prior).",1
+offset_z20,"ts_zscore(F0055 / F0005, 20)",daytrade,"A spike in margin-buy / short-sale same-day offsets is credit-financed day trading, the most leveraged retail speculation; fades next session; negative.",-1
+mg_chg1,"delta(F0048, 1) / ts_mean(F0005, 20)",margin,"A rise in margin balance is leveraged retail buying, which chases and is on the losing side of the next session; negative.",-1
+mg_chg5,"delta(F0048, 5) / ts_mean(F0005, 20)",margin,A week of margin build-up marks retail crowding and an overhang of weak hands; negative.,-1
+mg_chg5_ind,"ind_demean(delta(F0048, 5) / ts_mean(F0005, 20))",margin,Margin build-up relative to industry peers isolates stock-specific retail crowding; negative.,-1
+mg_buy_z20,"ts_zscore(F0045 / F0005, 20)",margin,An abnormal share of volume bought on margin is a retail leverage spike with an elevated open and fade; negative.,-1
+mg_util,F0048 / F0049,margin,Margin balance near its limit (a quarter of shares outstanding) means a crowded leveraged retail float that sells into intraday strength; negative.,-1
+mg_deleverage,"delta(F0048, 1) / ts_mean(F0005, 20) * min(pct(F0004, 1), 0)",margin,"Margin balance falling on a down day is forced or panic deleveraging, a capitulation that is followed by an intraday rebound; positive.",1
+ss_ratio,F0053 / F0048,short,"A high short-to-margin ratio means retail shorts are large relative to longs, giving squeeze fuel when they cover intraday; positive.",1
+ss_chg1,"delta(F0053, 1) / ts_mean(F0005, 20)",short,Margin short sellers are retail and on average wrong at short horizons; new shorts are squeezed the next session; positive.,1
+ss_chg5,"delta(F0053, 5) / ts_mean(F0005, 20)",short,A week of rising retail short balance builds covering demand; positive.,1
+ss_dtc,"F0053 / ts_mean(F0005, 20)",short,Retail short balance in days of volume (days to cover) measures squeeze pressure; positive.,1
+ss_cover_z20,"ts_zscore(F0050 / F0005, 20)",short,Abnormal short covering yesterday means squeeze buying has been spent and the support is gone; negative.,-1
+sbl_sell_m5,"ts_mean(F0056 / F0005, 5)",sbl,"Securities-lending short sales are institutional and informed, and they keep working orders through the session; negative.",-1
+sbl_sell_z20,"ts_zscore(F0056 / F0005, 20)",sbl,An abnormal share of volume sold short through lending signals fresh negative institutional information; negative.,-1
+sbl_net1,"(F0056 - F0057) / ts_mean(F0005, 20)",sbl,Net new lending shorts (sales minus returns) measure the informed short position being added; negative.,-1
+sbl_bal_chg5,"delta(F0059, 5) / ts_mean(F0005, 20)",sbl,A week of rising lending short balance is an institutional short campaign that continues; negative.,-1
+sbl_dtc,"F0059 / ts_mean(F0005, 20)",sbl,A high level of institutional short interest in days of volume marks names with standing negative views; negative.,-1
+sbl_quota,"F0056 / delay(F0060, 1)",sbl,"Short sales that use up most of the day's lending quota show urgent, capacity-constrained shorting that spills into the next session; negative.",-1
+sbl_return_m5,"ts_mean(F0057 / F0005, 5)",sbl,Institutions returning borrowed shares are closing shorts once the bad news is priced; positive.,1
+sbl_vs_ss,"delta(F0059 - F0053, 5) / ts_mean(F0005, 20)",sbl,Institutional shorts rising while retail shorts fall puts the informed side short and removes squeeze fuel; negative.,-1
+for_part_m20,"ts_mean((F0061 + F0062) / F0005, 20)",flows,Stocks where foreign institutions are a large share of two-way volume are institution-priced and earn their return intraday rather than overnight; positive.,1
+for_conv,(F0061 - F0062) / (F0061 + F0062),flows,One-sided foreign trading (net relative to their own gross) is a conviction order that is split over following sessions; positive (expected largely redundant with net flow).,1
+trust_conv_d5,"decay_linear((F0066 - F0067) / (F0066 + F0067), 5)",flows,Investment trusts herd and build positions over days; one-sided trust buying continues during the session; positive.,1
+fdealer_net5,"ts_sum(F0065, 5) / ts_sum(F0005, 5)",flows,"Foreign dealers' net buying (a flow missing from the old net fields) is short-horizon informed prop flow; positive (sparse, low prior).",1
+dhedge_gross_z20,"ts_zscore((F0070 + F0071) / F0005, 20)",flows,"Abnormal dealer hedging volume is mechanical warrant delta-hedging, a proxy for retail warrant speculation in the name; fades; negative.",-1
+dself_conv,(F0068 - F0069) / (F0068 + F0069),flows,Dealers' own accounts trade at one-to-two-day horizons and sell the next session what they bought; negative.,-1
+for_x_intraday,cs_rank((F0061 + F0062) / F0005) * (F0004 / F0001 - 1),flows,"An intraday move on a day with high foreign participation is informed and continues, while one on a retail day reverses; positive.",1
+mg_vs_foreign,"(delta(F0048, 5) - ts_sum(F0008, 5)) / ts_mean(F0005, 20)",flows,Retail margin longs growing while foreigners sell means retail is absorbing institutional supply; negative.,-1
+book_imb,(fill0(F0073) - fill0(F0075)) / (fill0(F0073) + fill0(F0075)),book,"Unfilled bid depth left at the close is spent in the opening auction, so the open is marked up and the session gives it back; negative.",-1
+book_imb_d5,"decay_linear((F0073 - F0075) / (F0073 + F0075), 5)",book,A bid-heavy closing book on several consecutive days is a patient buyer working an order across sessions; positive.,1
+book_imb_vol,"(fill0(F0073) - fill0(F0075)) / ts_mean(F0005, 20)",book,Closing depth imbalance measured in days of volume captures large resting orders (including limit locks) that gap the open; then fades; negative.,-1
+book_close_loc,(F0079 - (F0072 + F0074) / 2) / (F0074 - F0072),book,"A close printed at the ask is inflated by bid-ask bounce and last-minute buying, which reverses; negative.",-1
+book_spread,(F0074 - F0072) / F0079,book,"A wide relative closing spread marks an illiquid, tick-constrained name whose open overshoots; negative (mostly a price-level proxy, low prior).",-1
+eps_rev5,"pct(F0079 / F0077, 5)",fundamental,"Raw close over P/E is trailing EPS, which steps when a new quarter is filed; an upward step is followed by post-announcement drift; positive.",1
+eps_growth60,"pct(F0079 / F0077, 60)",fundamental,Growth of trailing EPS over the last quarter is the slower earnings-momentum drift; positive.,1
+dps_rev20,"pct(F0076 * F0079, 20)",fundamental,"Yield times raw close is the dividend per share, which steps on a board announcement; a raise is good news with drift; positive.",1
+exdiv_recent,"ts_max(abs(pct(F0079 / F0004, 1)), 3)",event,"A step in raw over adjusted close marks an ex-dividend day in the last three sessions, after which stocks tend to fill the dividend gap; positive.",1
+ctl_pb,F0078,control,Negative control: the price-to-book level changes slowly and should carry nothing for a one-day intraday return beyond the features; sign nominal.,-1
+ctl_pe,F0077,control,Negative control: the P/E level is a slow value characteristic with no next-day intraday mechanism; sign nominal.,-1
+ctl_div_yield,F0076,control,Negative control: the dividend-yield level is slow and has no intraday mechanism; sign nominal.,1

@@ -1,0 +1,2 @@
+session,run_at,data_through,method,rule,n_up,stale,file
+2026-11-12,2026-11-11T23:44:33,2026-11-11,lgbm_res_bag_g90,gated,31,True,phase2_2026-11-12.csv

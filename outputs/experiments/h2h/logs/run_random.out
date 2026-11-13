@@ -1,0 +1,1 @@
+random: mining (random --budget 1500 --param seed=0)

@@ -1,0 +1,15 @@
+# Python 3.13 (Anaconda). Versions this project was run with.
+# torch: the CUDA build is optional; the MLP method falls back to the CPU.
+numpy==2.1.3
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+xgboost==3.1.1
+catboost==1.2.10
+# torch: we ran a nightly build (2.9.0.dev20250902+cu129); any recent release works, CPU-only is fine
+torch>=2.5
+optuna==5.0.0
+requests==2.32.3
+pyarrow==19.0.0
+PyYAML==6.0.2

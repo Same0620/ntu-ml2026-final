@@ -1,0 +1,101 @@
+sid,name,exchange,industry_code,industry,adr,scored
+2330,台積電,TWSE,24,Semiconductors,TSM,1
+2317,鴻海,TWSE,31,Other electronics,,1
+2454,聯發科,TWSE,24,Semiconductors,,1
+2308,台達電,TWSE,28,Electronic components,,1
+2881,富邦金,TWSE,17,Financials & insurance,,1
+2882,國泰金,TWSE,17,Financials & insurance,,1
+2382,廣達,TWSE,25,Computers & peripherals,,1
+2412,中華電,TWSE,27,Communications & internet,CHT,1
+2891,中信金,TWSE,17,Financials & insurance,,1
+3711,日月光投控,TWSE,24,Semiconductors,ASX,1
+2886,兆豐金,TWSE,17,Financials & insurance,,1
+2303,聯電,TWSE,24,Semiconductors,UMC,1
+6669,緯穎,TWSE,25,Computers & peripherals,,1
+2884,玉山金,TWSE,17,Financials & insurance,,1
+2357,華碩,TWSE,25,Computers & peripherals,,1
+2345,智邦,TWSE,27,Communications & internet,,1
+1216,統一,TWSE,02,Food,,1
+2885,元大金,TWSE,17,Financials & insurance,,1
+2603,長榮,TWSE,15,Shipping,,1
+3045,台灣大,TWSE,27,Communications & internet,,1
+2892,第一金,TWSE,17,Financials & insurance,,1
+2880,華南金,TWSE,17,Financials & insurance,,1
+6505,台塑化,TWSE,23,"Oil, gas & electricity",,1
+5880,合庫金,TWSE,17,Financials & insurance,,1
+3231,緯創,TWSE,25,Computers & peripherals,,1
+3017,奇鋐,TWSE,25,Computers & peripherals,,1
+2383,台光電,TWSE,28,Electronic components,,1
+2207,和泰車,TWSE,12,Automobiles,,1
+2327,國巨*,TWSE,28,Electronic components,,1
+4904,遠傳,TWSE,27,Communications & internet,,1
+2002,中鋼,TWSE,10,Iron & steel,,1
+3008,大立光,TWSE,26,Optoelectronics,,1
+2890,永豐金,TWSE,17,Financials & insurance,,1
+2883,凱基金,TWSE,17,Financials & insurance,,1
+1303,南亞,TWSE,03,Plastics,,1
+2301,光寶科,TWSE,25,Computers & peripherals,,1
+2395,研華,TWSE,25,Computers & peripherals,,1
+3034,聯詠,TWSE,24,Semiconductors,,1
+2379,瑞昱,TWSE,24,Semiconductors,,1
+8069,元太,TPEx,26,Optoelectronics,,1
+2887,台新新光金,TWSE,17,Financials & insurance,,1
+2912,統一超,TWSE,18,Trading & consumer,,1
+3661,世芯-KY,TWSE,24,Semiconductors,,1
+2059,川湖,TWSE,28,Electronic components,,1
+3653,健策,TWSE,28,Electronic components,,1
+1301,台塑,TWSE,03,Plastics,,1
+2615,萬海,TWSE,15,Shipping,,1
+3293,鈊象,TPEx,32,Cultural & creative,,1
+2609,陽明,TWSE,15,Shipping,,1
+5871,中租-KY,TWSE,20,Other,,1
+2801,彰銀,TWSE,17,Financials & insurance,,0
+2618,長榮航,TWSE,15,Shipping,,0
+4938,和碩,TWSE,25,Computers & peripherals,,0
+6223,旺矽,TPEx,24,Semiconductors,,0
+5876,上海商銀,TWSE,17,Financials & insurance,,0
+1101,台泥,TWSE,01,Cement,,0
+2408,南亞科,TWSE,24,Semiconductors,,0
+3037,欣興,TWSE,28,Electronic components,,0
+2360,致茂,TWSE,31,Other electronics,,0
+6446,藥華藥,TWSE,22,Biotech & medical,,0
+8046,南電,TWSE,28,Electronic components,,0
+3443,創意,TWSE,24,Semiconductors,,0
+2376,技嘉,TWSE,25,Computers & peripherals,,0
+3529,力旺,TPEx,24,Semiconductors,,0
+1590,亞德客-KY,TWSE,05,Electric machinery,,0
+6488,環球晶,TPEx,24,Semiconductors,,0
+1519,華城,TWSE,05,Electric machinery,,0
+5347,世界,TPEx,24,Semiconductors,,0
+3665,貿聯-KY,TWSE,31,Other electronics,,0
+5274,信驊,TPEx,24,Semiconductors,,0
+2368,金像電,TWSE,28,Electronic components,,0
+2449,京元電子,TWSE,24,Semiconductors,,0
+1326,台化,TWSE,03,Plastics,,0
+1402,遠東新,TWSE,04,Textiles,,0
+3533,嘉澤,TWSE,28,Electronic components,,0
+2356,英業達,TWSE,25,Computers & peripherals,,0
+2633,台灣高鐵,TWSE,15,Shipping,,0
+3036,文曄,TWSE,29,Electronics distribution,,0
+1504,東元,TWSE,05,Electric machinery,,0
+1102,亞泥,TWSE,01,Cement,,0
+2834,臺企銀,TWSE,17,Financials & insurance,,0
+2324,仁寶,TWSE,25,Computers & peripherals,,0
+2105,正新,TWSE,11,Rubber,,0
+8299,群聯,TPEx,24,Semiconductors,,0
+2474,可成,TWSE,31,Other electronics,,0
+2610,華航,TWSE,15,Shipping,,0
+3044,健鼎,TWSE,28,Electronic components,,0
+2404,漢唐,TWSE,31,Other electronics,,0
+6415,矽力*-KY,TWSE,24,Semiconductors,,0
+5269,祥碩,TWSE,24,Semiconductors,,0
+2344,華邦電,TWSE,24,Semiconductors,,0
+4958,臻鼎-KY,TWSE,28,Electronic components,,0
+9910,豐泰,TWSE,37,Sports & leisure,,0
+8464,億豐,TWSE,38,Household,,0
+1476,儒鴻,TWSE,04,Textiles,,0
+2377,微星,TWSE,25,Computers & peripherals,,0
+2812,台中銀,TWSE,17,Financials & insurance,,0
+6409,旭隼,TWSE,31,Other electronics,,0
+3702,大聯大,TWSE,29,Electronics distribution,,0
+6274,台燿,TPEx,28,Electronic components,,0

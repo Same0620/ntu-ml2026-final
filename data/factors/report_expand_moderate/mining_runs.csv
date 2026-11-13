@@ -1,0 +1,10 @@
+time,miner,n_tried,proposals,admitted,budget,rules,params,dry_run
+2026-11-11T19:07:19,gp,359,60,0,1500,,,False
+2026-11-11T19:26:53,phoenix,50,50,0,300,,,True
+2026-11-11T20:30:00,phoenix,17000,0,0,,,port-tuning-estimate(read-only harness: 300+2000+2000+3600+7716 + margin),True
+2026-11-11T21:01:28,fable,179,34,5,,,,False
+2026-11-11T21:29:25,gp,1570,26,2,1500,,seed=0,False
+2026-11-11T21:52:30,gp,1610,40,0,1500,,seed=1,False
+2026-11-11T22:06:06,gp,1525,31,1,1500,,seed=2,False
+2026-11-11T22:16:59,phoenix,6060,19,0,,,,False
+2026-11-12T01:26:19,replay,1900,1900,6,,fixed_t=3.0 valid_t=1.0,,False
