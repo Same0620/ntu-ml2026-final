@@ -68,6 +68,9 @@ calendar can't be checked; rerun a bit later, or add `--allow-stale` to submit w
   excess IC 0.012 beyond the model, t 3.3, positive every year; securities lending carries most of it).
   The first source in this project that adds information the model lacks, but small: stacked on the
   model, IC 0.098 → 0.104, score +0.2 bps/day (t 0.45). Not deployed. `outputs/experiments/newdata/README.md`.
+- More training stocks (Nov 15): 50 → 100 helped a little (+1.3 bps, t 1.5); 100 → 600 (our 100 + the
+  500 most-traded other stocks) hurt: −2.4 bps/day (t −2.2), worse in both test years. Not adopted.
+  `src/methods/README.md` ("Training breadth").
 - Previous default (Nov 12): **`lgbm_res_bag_cap`** = `lgbm_res_bag` with the count of 1s kept within 18–34
   (rule `beta_neutral_cap`). Backtest 13.19 vs 13.03 bps/day, same swings; it stops lopsided days like 11/06
   (14 ones on a +3.8% day). Replay of the 21 practice sessions: 0.0029/session (total 0.061) vs 0.0025

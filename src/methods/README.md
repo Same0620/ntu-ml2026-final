@@ -125,3 +125,14 @@ Regenerate: `python scripts/backtest.py` (add `--no-fresh-us` for the first tabl
 (the usual setup): 12.9, IC 0.114. Difference +1.3 bps (NW t 1.5), IC +0.008 (t 1.6); IC higher
 in both years (+0.012 / +0.004), bps gain all in 2022 (+2.7 / −0.1). Pre-set verdict: unclear
 (rule: IC t ≥ 2 and bps > 0 = "breadth helps"). It leans towards more training stocks helping.
+
+**100 vs 600 stocks (Nov 15, `scripts/breadth_test.py --wide`).** Our 100 plus the 500 most-traded
+other common stocks of 2020–21 (`scripts/build_wide.py`; their rows only on liquid days, ranks and
+targets anchored to our 100; price files validated against the zip, `src/data_sources/wide.py`).
+Same method and months. Trained on 600: 10.5 bps/day, IC 0.101, against 12.9 and 0.114 on our 100:
+**−2.4 bps (t −2.2), IC −0.013 (t −2.0)**, worse in both years (−1.3 / −3.6 bps). Pre-set verdict:
+unclear (the IC t is just short of 2), but the direction is clearly negative. Likely reason: the
+extra stocks are smaller (median daily value 25M–2.5B TWD) with different intraday behaviour, and the
+model fits them at the expense of the large caps it is scored on. Not adopted. Untested ideas (each
+a new trial): weight our 100 higher, a "core / extra" indicator feature, or only the ~100 most liquid
+extra stocks.
