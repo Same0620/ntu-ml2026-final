@@ -1,0 +1,16 @@
+rebuilt 100 of our stocks; rows: live 166646, rebuilt 97364
+prices: 99th-percentile relative difference after a constant factor (worst stock); other columns: share of rows that differ (worst stock); RSI / SMA: 99th pct abs diff
+  close: worst 0.109, median 4.44e-16
+  open: worst 0.109, median 4.44e-16
+  high: worst 0.109, median 4.44e-16
+  low: worst 0.109, median 4.44e-16
+  n_trades: worst 0.00821, median 0
+  value: worst 0.00821, median 0
+  volume: worst 0.00821, median 0
+  foreign_hold: worst 0, median 0
+  foreign_net: worst 0.00103, median 0
+  trust_net: worst 0.127, median 0
+  dealer_self_net: worst 0, median 0
+  dealer_hedge_net: worst 0, median 0
+  RSI: worst 10.9, median 0.15
+  SMA_rel: worst 0.0752, median 1.89e-15

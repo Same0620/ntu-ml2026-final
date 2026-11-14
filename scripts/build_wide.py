@@ -80,7 +80,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame({"sid": pick.index, "median_value_2020_21": pick.to_numpy()}).to_csv(OUT / "universe.csv", index=False)
     print(f"universe: {len(pick)} stocks, median daily value {pick.min() / 1e6:.0f}M..{pick.max() / 1e6:.0f}M TWD")
-    exr = ex.ex_rights(ex.Source(offline=True, verbose=False), days[0].replace(day=1), days[-1])
+    # whole months: the cache (scripts/backfill_extra.py) is keyed by calendar month, so a range that
+    # ends mid-month (e.g. --through 2023-12-31 ends on the 29th, the last trading day) would miss it
+    exr = ex.ex_rights(ex.Source(offline=True, verbose=False), days[0].replace(day=1), days[-1] + pd.offsets.MonthEnd(0))
     print(f"{len(exr)} ex-rights records")
     written = write_stock_files(raw, list(pick.index), exr, WIDE)
     print(f"wrote {len(written)} files to {WIDE.relative_to(paths.ROOT)}/market ({time.time() - t0:.0f}s)")

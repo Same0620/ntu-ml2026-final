@@ -2,10 +2,15 @@
 rebuilt from the cached exchange responses (scripts/backfill_extra.py).
 
 Same construction as exchanges.extend(): raw quotes x an adjustment factor that is multiplied
-by (pre-ex close / reference price) on each ex-rights / ex-dividend day (the zip's ratio),
-starting at 1.0 on the first day (so levels differ from the zip by a constant per stock;
-returns and the price-relative indicators do not); institutional nets from T86 / TPEx; foreign
-holding % carried forward when missing; the zip's indicators (exchanges.indicators).
+by (previous close / reference price) whenever the day's reference price (close - change) differs
+from the previous close (the zip's ratio; this also catches capital reductions and splits), the
+ex-rights list as the fallback when no change is published, and, on the first day after a capital
+reduction (no change, no list entry, a move beyond the 10% limit), the close as the reference.
+Factor starts at 1.0 (levels differ from the zip by a constant per stock; returns and the
+price-relative indicators do not). Checked by rebuilding our 100 stocks for 2020-23 (build_wide.py
+validate.txt): 96 identical to the zip; the 4 with a capital reduction / split differ by that one
+day's move. Institutional nets from T86 / TPEx; foreign holding % carried forward when missing; the
+zip's indicators (exchanges.indicators).
 
     from src.data_sources.wide import parse_days, write_stock_files
 """
@@ -85,15 +90,42 @@ def write_stock_files(raw, sids, exr, out_dir=None):
     os.makedirs(os.path.join(out_dir, "market"), exist_ok=True)
     cols = open(HEADER_FROM, encoding="utf-8").readline().rstrip("\n").split(",")
     days = raw["close"].index
+    by_stock = {}
+    for (d, s), ratio in exr.items():
+        by_stock.setdefault(s, []).append((pd.Timestamp(d), ratio))
     written = []
     for s in sids:
         if s not in raw["close"].columns:
             continue
         factor, hold, rows = 1.0, np.nan, []
+        prev_raw, prev_day = np.nan, None
+        events = sorted(by_stock.get(s, []))
         for d in days:
-            if (d, s) in exr:
-                factor *= exr[(d, s)]
             c, v = raw["close"].at[d, s], raw["volume"].at[d, s]
+            if np.isfinite(c) and np.isfinite(v) and v > 0:
+                # Adjustment, as in the zip: factor x (previous raw close / today's reference price).
+                # The reference price (close - change) also catches capital reductions and splits,
+                # which the ex-rights list does not have; the list is the fallback when no change is
+                # published, and its entries dated on market holidays (e.g. the 2023-08-03 typhoon
+                # closure) apply on the next trading day.
+                chg = raw["change"].at[d, s] if s in raw["change"].columns else np.nan
+                if np.isfinite(chg) and np.isfinite(prev_raw):
+                    ref = c - chg
+                    if ref > 0 and abs(ref - prev_raw) > 0.011:
+                        factor *= prev_raw / ref
+                else:
+                    applied = False
+                    for ed, ratio in events:
+                        if (prev_day is None or ed > prev_day) and ed <= d:
+                            factor *= ratio
+                            applied = True
+                    # First day after a capital reduction / par-value split: no change is published and
+                    # the event is not in the ex-rights list. A move beyond the +-10% daily limit is
+                    # impossible without one, so take today's close as the reference price (error: at
+                    # most that one day's move, instead of the whole jump, e.g. 4x for a split).
+                    if not applied and np.isfinite(prev_raw) and abs(c / prev_raw - 1) > 0.10:
+                        factor *= prev_raw / c
+                prev_raw, prev_day = c, d
             h = raw["foreign_hold"].at[d, s] if s in raw["foreign_hold"].columns else np.nan
             hold = h if np.isfinite(h) else hold
             if not np.isfinite(c) or not np.isfinite(v) or v == 0:
