@@ -1,0 +1,60 @@
+coverage (share of stock-days with a value, 2020-2026), by exchange:
+                TWSE   TPEx
+dt_flag        0.988  0.989
+dt_shares      0.988  0.989
+dt_buy_value   0.988  0.989
+dt_sell_value  0.988  0.989
+mg_buy         0.993  1.000
+mg_sell        0.993  1.000
+mg_repay       0.993  1.000
+mg_bal         0.993  1.000
+mg_limit       0.993  1.000
+ss_cover       0.993  1.000
+ss_sell        0.993  1.000
+ss_repay       0.993  1.000
+ss_bal         0.993  1.000
+ss_limit       0.993  1.000
+mg_ss_offset   0.993  1.000
+sbl_sell       0.993  1.000
+sbl_return     0.993  1.000
+sbl_adj        0.993  1.000
+sbl_bal        0.993  1.000
+sbl_limit      0.993  1.000
+foreign_buy    0.993  1.000
+foreign_sell   0.993  1.000
+fdealer_buy    0.993  1.000
+fdealer_sell   0.993  1.000
+fdealer_net    0.993  1.000
+trust_buy      0.993  1.000
+trust_sell     0.993  1.000
+dself_buy      0.993  1.000
+dself_sell     0.993  1.000
+dhedge_buy     0.993  1.000
+dhedge_sell    0.993  1.000
+bid_px         0.990  1.000
+bid_sz         0.993  0.956
+ask_px         0.985  1.000
+ask_sz         0.993  0.956
+div_yield      0.993  1.000
+pe             0.966  1.000
+pb             0.993  1.000
+raw_close      0.993  1.000
+
+months where some field covers < 50% of the stocks: 0
+
+identities (share of stock-days where it holds):
+  foreign_buy - foreign_sell = foreign_net: {'TWSE': 0.999986716435754, 'TPEx': 1.0}
+  trust_buy - trust_sell = trust_net: {'TWSE': 0.999701119804466, 'TPEx': 0.9727873007403455}
+  dself_buy - dself_sell = dealer_self_net: {'TWSE': 1.0, 'TPEx': 1.0}
+  dhedge_buy - dhedge_sell = dealer_hedge_net: {'TWSE': 1.0, 'TPEx': 1.0}
+  fdealer_buy - fdealer_sell = fdealer_net: {'TWSE': 1.0, 'TPEx': 1.0}
+  margin balance = previous + buy - sell - repay: {'TWSE': 0.9920079190029497, 'TPEx': 0.9931931931931932}
+  short balance = previous + sell - cover - repay: {'TWSE': 0.998578299806011, 'TPEx': 0.9985318651985319}
+  lending balance = previous + sell - return + adjustment: {'TWSE': 1.0, 'TPEx': 1.0}
+  bid <= raw close <= ask: {'TWSE': 0.9814255372478662, 'TPEx': 0.9827931172468988}
+  day-trade shares <= volume: {'TWSE': 0.9876983760537182, 'TPEx': 0.9887288248632786}
+  (dt buy + dt sell) / 2 <= value: {'TWSE': 0.9876983760537182, 'TPEx': 0.9887288248632786}
+
+  raw close / adjusted close: median 0.445
+  dt_flag: share of stock-days flagged 0.044
+  empty book side at the close: bid NaN 0.009, ask NaN 0.014, bid 0 0.001

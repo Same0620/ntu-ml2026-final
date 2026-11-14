@@ -79,7 +79,8 @@ def integrity():
     def share_ok(a, b, tol=0.5):
         ok = (a - b).abs() <= tol
         both = a.notna() & b.notna()
-        return {g: float(ok[ss][both[ss]].to_numpy().sum() / max(both[ss].to_numpy().sum(), 1)) for g, ss in groups.items()}
+        # (a DataFrame indexed by a boolean DataFrame keeps its shape with NaN, so combine the masks instead)
+        return {g: float((ok[ss] & both[ss]).to_numpy().sum() / max(both[ss].to_numpy().sum(), 1)) for g, ss in groups.items()}
     lines.append("\nidentities (share of stock-days where it holds):")
     old = {"foreign_net": "foreign_buy foreign_sell", "trust_net": "trust_buy trust_sell",
            "dealer_self_net": "dself_buy dself_sell", "dealer_hedge_net": "dhedge_buy dhedge_sell"}

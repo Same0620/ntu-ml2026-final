@@ -63,6 +63,11 @@ calendar can't be checked; rerun a bit later, or add `--allow-stale` to submit w
   (t 1.5, within noise). 29-session totals: P(< 0) 2.4% (cap 0.6%, g90 5.1%); loses to cap in 8% of windows.
   The all-1s bets were right 70% of the time (2020–21 holdout 66%); the all-0s bets 50% (holdout 54%).
   Details: `outputs/experiments/cap_vs_g90/README.md`. Expect about 1–2 all-1s days over the graded period.
+- New after-close data (Nov 15; day trading, margin / short, securities lending, gross flows, closing book,
+  valuation, from 2020): pre-registered test passed, and **confirmed out of sample** (2024-01..2026-10:
+  excess IC 0.012 beyond the model, t 3.3, positive every year; securities lending carries most of it).
+  The first source in this project that adds information the model lacks, but small: stacked on the
+  model, IC 0.098 → 0.104, score +0.2 bps/day (t 0.45). Not deployed. `outputs/experiments/newdata/README.md`.
 - Previous default (Nov 12): **`lgbm_res_bag_cap`** = `lgbm_res_bag` with the count of 1s kept within 18–34
   (rule `beta_neutral_cap`). Backtest 13.19 vs 13.03 bps/day, same swings; it stops lopsided days like 11/06
   (14 ones on a +3.8% day). Replay of the 21 practice sessions: 0.0029/session (total 0.061) vs 0.0025

@@ -451,6 +451,15 @@ def _no_shrink(path, col, new_last, base_end):
 
 
 def _extend_global(base_dir, out_dir, src, end, base_end, new_days):
+    # Extra file (not in the zip): US closes on their own US trading dates, for features
+    # that need the most recent US session (it closes ~05:00 Taiwan time, before 09:00).
+    # Written first: it needs only Yahoo, so a TAIFEX outage below cannot hold it back.
+    us = pd.concat([yahoo_close(src, t, pd.Timestamp("2019-11-01"), end) for t in US], axis=1).dropna()
+    us.index.name = "us_date"
+    _no_shrink(os.path.join(out_dir, "global", "us_daily.csv"), "us_date", us.index.max().strftime("%Y-%m-%d"), base_end)
+    us.reset_index().assign(us_date=lambda x: x["us_date"].dt.strftime("%Y-%m-%d")).to_csv(
+        os.path.join(out_dir, "global", "us_daily.csv"), index=False)
+
     # Global series: inner join on dates where every series has a value (as in the zip).
     g = pd.read_csv(os.path.join(base_dir, "global", "global_data.csv"), parse_dates=["date"])
     if base_end is not None:
@@ -461,8 +470,24 @@ def _extend_global(base_dir, out_dir, src, end, base_end, new_days):
     glast = g["date"].max()
     if new_days:
         start = glast - pd.Timedelta(days=14)
-        raw = pd.concat([yahoo_close(src, t, start, end) for t in YAHOO] + [taifex_oi(src, start, end)],
-                        axis=1, join="inner").dropna()
+        yah = pd.concat([yahoo_close(src, t, start, end) for t in YAHOO], axis=1, join="inner").dropna()
+        oi = taifex_oi(src, start, end)
+        raw = yah.join(oi, how="left")
+        # TAIFEX sometimes serves a maintenance page (seen on a weekend night), and the current
+        # month is re-downloaded on every run. Keep the values an earlier run already wrote, and if
+        # only the latest days are still missing, carry the last value forward instead of stopping
+        # every global row; the next good fetch replaces them with the real values.
+        prev = os.path.join(out_dir, "global", "global_data.csv")
+        if base_end is None and os.path.exists(prev):
+            pv = pd.read_csv(prev, parse_dates=["date"]).set_index("date")["TX_OI"]
+            raw["TX_OI"] = raw["TX_OI"].fillna(pv.reindex(raw.index))
+        known = raw["TX_OI"].dropna()
+        tail = raw.index > known.index.max() if len(known) else np.zeros(len(raw), bool)
+        if tail.any():
+            print(f"  WARNING TAIFEX open interest missing after {known.index.max().date()}; carrying it forward for "
+                  f"{[d.date().isoformat() for d in raw.index[tail]]} (rerun later for the real values)")
+            raw.loc[tail, "TX_OI"] = known.loc[known.index.max()]
+        raw = raw.dropna()
         raw = raw[raw.index <= max(new_days)]
         raw[US] = raw[US].shift(1)
         zl = g.set_index("date").loc[glast, US].astype(float)
@@ -476,14 +501,6 @@ def _extend_global(base_dir, out_dir, src, end, base_end, new_days):
     g["date"] = g["date"].dt.strftime("%Y-%m-%d")
     _no_shrink(os.path.join(out_dir, "global", "global_data.csv"), "date", g["date"].iloc[-1], base_end)
     g.to_csv(os.path.join(out_dir, "global", "global_data.csv"), index=False)
-
-    # Extra file (not in the zip): US closes on their own US trading dates, for features
-    # that need the most recent US session (it closes ~05:00 Taiwan time, before 09:00).
-    us = pd.concat([yahoo_close(src, t, pd.Timestamp("2019-11-01"), end) for t in US], axis=1).dropna()
-    us.index.name = "us_date"
-    _no_shrink(os.path.join(out_dir, "global", "us_daily.csv"), "us_date", us.index.max().strftime("%Y-%m-%d"), base_end)
-    us.reset_index().assign(us_date=lambda x: x["us_date"].dt.strftime("%Y-%m-%d")).to_csv(
-        os.path.join(out_dir, "global", "us_daily.csv"), index=False)
     return g["date"].iloc[-1]
 
 
