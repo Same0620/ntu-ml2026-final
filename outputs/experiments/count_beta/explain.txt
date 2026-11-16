@@ -1,0 +1,16 @@
+Walk-forward 2022-01-03..2026-10-30, 1168 days; daily r = a + f x beta
+  zero-beta move a: mean +10.3 bps/day (NW t +4.29)
+  beta factor f:    mean -15.3 bps/day per unit of beta (NW t -4.89)
+  (open->close: a zero-beta stock tends to rise and high beta to lag; cf. Hendershott, Livdan and Rosch 2020)
+
+Score by source, bps/day (no gate; the gate days are identical in A and B):
+                    total  count  beta  residual picking  residual NW t  mean c  mean net beta
+beta_neutral_cap    13.19   3.43  0.54              9.21          13.12    0.19          -0.03
+balanced            12.80   0.00  4.44              8.36          11.55    0.00          -0.18
+count_beta_neutral   9.66   0.00 -0.02              9.68          12.35    0.00           0.00
+
+Nov 16 (Yahoo prices): a -0.99%, f -4.00% per unit of beta
+  model file (31 ones)   total   -52 = count   -24 + beta    +2 + residual picking  -30  (c +0.24, net beta -0.005)
+  balanced               total   +61 = count    -0 + beta   +89 + residual picking  -28  (c +0.00, net beta -0.223)
+  count_beta_neutral     total   -19 = count    -0 + beta    +4 + residual picking  -23  (c +0.00, net beta -0.011)
+  all 0s                 total  +458 = count   +99 + beta  +359 + residual picking   +0  (c -1.00, net beta -0.898)

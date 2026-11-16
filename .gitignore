@@ -21,6 +21,10 @@ outputs/logs/
 outputs/experiments/wide/validate*/
 # Yahoo hourly bars (python outputs/experiments/after_hours/fetch.py)
 outputs/experiments/after_hours/data/
+# Nov 16 inputs: they contain our submitted 0/1s (submissions stay out of the repo)
+outputs/experiments/nov16/data/
+# Yahoo prices for the pre-open test (python outputs/experiments/preopen/fetch.py)
+outputs/experiments/preopen/data/
 
 # ---- Not for a public repo
 # internship code with credentials: never commit

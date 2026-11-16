@@ -1,0 +1,60 @@
+Check (no returns): 1168 days 2022-01-03..2026-10-30
+  net beta per stock = (beta of 1s - beta of 0s) / n; share of 1s
+  beta_neutral_cap     net beta mean -0.033, median |.| 0.0236, 95th pct |.| 0.1065, max |.| 0.2563; share of 1s mean 0.593 (min 0.36, max 0.68)
+  balanced             net beta mean -0.184, median |.| 0.2086, 95th pct |.| 0.4080, max |.| 0.5324; share of 1s mean 0.500 (min 0.50, max 0.51)
+  count_beta_neutral   net beta mean +0.000, median |.| 0.0113, 95th pct |.| 0.0336, max |.| 0.0543; share of 1s mean 0.500 (min 0.50, max 0.51)
+  count_beta_neutral vs balanced: 83.3% of stock-days agree; vs beta_neutral_cap 79.9%
+  bar: median |net beta| <= 0.02 -> pass
+
+The look: 1168 days; gate (all 1s) fired on 46 days
+                             bps/day    NW t      sd  worst day  worst 10 sum  P(28-sess<0)  28-sess 5th pct   vs A  vs A NW t
+A default (gated_up_cap)      14.289  11.130  42.003   -270.352     -1201.503         0.024           75.421  0.000      0.000
+B gate + count_beta_neutral   10.743   9.875  36.259   -270.352     -1165.891         0.048            3.145 -3.547     -5.104
+beta_neutral_cap              13.187  12.858  35.100   -100.820      -825.902         0.007           91.381 -1.102     -1.537
+balanced                      12.800  12.293  36.543   -147.131      -916.304         0.007           68.424 -1.489     -1.753
+count_beta_neutral             9.658  12.282  27.235   -110.330      -743.405         0.025           44.470 -4.631     -4.460
+
+Bar (all three needed):
+  1. mean(B - A) = -3.55 bps/day (NW t -5.10) >= -0.5: fail
+  2. P(28-session total < 0): B 4.82% vs A 2.37%: fail
+  3. worst-10-day sum: B -1166 vs A -1202 bps: pass
+  -> keep the default (A)
+
+By year, bps/day:
+      A default (gated_up_cap)  B gate + count_beta_neutral  beta_neutral_cap  balanced  count_beta_neutral
+date                                                                                                       
+2022                     17.01                        12.44             14.36     13.55                9.79
+2023                     11.33                         8.17             11.33     10.57                8.17
+2024                     11.97                         8.85             11.98     11.31                9.06
+2025                     12.12                        10.36             10.42     11.28                8.79
+2026                     19.99                        14.52             18.85     18.25               13.07
+
+By the day's market move (equal-weight open->close), bps/day:
+           days  A default (gated_up_cap)  B gate + count_beta_neutral  beta_neutral_cap  balanced  count_beta_neutral
+r                                                                                                                     
+<= -2%       18                      12.3                         -4.8              36.9      36.0                15.8
+-2..-1%      90                      16.1                          8.3              21.0      37.7                13.8
+-1..-0.3%   272                      10.2                          7.5              11.4      19.8                 8.9
+flat        416                      11.7                          8.8              11.4       9.9                 8.6
++0.3..1%    301                      16.2                         13.0              13.7       3.4                10.7
++1..2%       65                      22.8                         20.4              11.8       1.2                 8.9
+>= +2%        6                     171.9                        157.3              21.6      52.9                -6.7
+
+Worst 10 days of A, both arms (bps):
+            market %      A      B
+date                              
+2024-08-05      -2.7 -270.4 -270.4
+2022-05-12      -1.4 -142.1 -142.1
+2025-03-31      -1.2 -118.1 -118.1
+2022-02-24      -1.1 -111.5 -111.5
+2026-01-21      -1.0 -100.9 -100.9
+2026-07-02       1.9 -100.8  -30.3
+2024-04-24       0.7 -100.5  -42.9
+2026-06-04      -0.6  -95.5  -78.4
+2026-01-07      -0.1  -83.3 -110.3
+2022-02-14      -0.8  -78.4  -78.4
+
+Nov 16 (not in the decision; Yahoo prices):
+  A as submitted       ones 31, net beta -0.005, score -52 bps
+  balanced             ones 25, net beta -0.223, score +61 bps
+  count_beta_neutral   ones 25, net beta -0.011, score -19 bps

@@ -1,0 +1,141 @@
+dev 2005-01-03..2019-12-31: 3681 days, R2 0.0211, threshold |m_hat| > 20.3 bps
+  b (bps per 1 sd): {'ndx': np.float64(-14.84), 'sox_x': np.float64(4.38), 'vix': np.float64(3.03), 'nk_gap': np.float64(1.63), 'ks_gap': np.float64(7.74), 'tw_5d': np.float64(-0.23), 'm_prev': np.float64(-3.22)}
+  t: {'ndx': np.float64(-5.3), 'sox_x': np.float64(2.9), 'vix': np.float64(1.3), 'nk_gap': np.float64(0.7), 'ks_gap': np.float64(3.2), 'tw_5d': np.float64(-0.1), 'm_prev': np.float64(-2.0)}
+  dev bet days (in sample): 368, right 63%, +32.4 bps per bet day
+
+market-level test 2020-01-02..2026-11-13: 1665 days, bet on 310 (18.6%)
+             days  right  bps per bet day      t
+all bets    310.0  0.526           11.833  1.878
+all-1s leg  163.0  0.534            6.618  0.731
+all-0s leg  147.0  0.517           17.616  2.021
+
+2020-22: 733 days, bet on 163 (22.2%)
+             days  right  bps per bet day      t
+all bets    163.0  0.601           18.163  2.096
+all-1s leg   86.0  0.628           10.566  0.828
+all-0s leg   77.0  0.571           26.648  2.305
+
+2023-26: 932 days, bet on 147 (15.8%)
+             days  right  bps per bet day      t
+all bets    147.0  0.442            4.814  0.525
+all-1s leg   77.0  0.429            2.208  0.172
+all-0s leg   70.0  0.457            7.681  0.584
+corr(m_hat, m) test: 0.06 | by year {2020: 0.107, 2021: 0.062, 2022: 0.147, 2023: 0.039, 2024: -0.041, 2025: 0.044, 2026: 0.024}
+
+paired vs default (gated_up_cap) 2022-01-03..2026-10-30:
+  days: 1168
+  bet days: 212
+  default bps/day: 14.2893
+  new bps/day: 10.8003
+  gain bps/day: -3.489
+  gain NW t: -2.8718
+  gain from 1s bets: -2.3944
+  gain from 0s bets: -1.0945
+  gain by year: {2022: -1.01, 2023: -1.4, 2024: -4.05, 2025: -2.59, 2026: -9.5}
+  sd default / new (bps): [42.003  53.3782]
+  28-session default: mean / sd / P(<0): [0.0389 0.0199 0.0237]
+  28-session new: mean / sd / P(<0): [0.0303 0.029  0.1025]
+  28-session P(new beats / loses to default): [0.2472 0.6521]
+
+DECISION: {'gain >= 1 bp & t >= 2': False, 'bet P&L > 0 in both halves': True, 'all-0s leg > 0': True, 'adopt': False}
+
+Nov 16: {
+ "raw": {
+  "ndx": -0.00906,
+  "sox_x": -0.02524,
+  "vix": 0.03158,
+  "nk_gap": 0.00337,
+  "ks_gap": 0.00281,
+  "tw_5d": 0.10008,
+  "m_prev": 0.00122
+ },
+ "z": {
+  "ndx": -0.83,
+  "sox_x": -2.7,
+  "vix": 0.47,
+  "nk_gap": 0.4,
+  "ks_gap": 0.3,
+  "tw_5d": 2.54,
+  "m_prev": 0.25
+ },
+ "contribution bps": {
+  "ndx": 12.4,
+  "sox_x": -11.8,
+  "vix": 1.4,
+  "nk_gap": 0.6,
+  "ks_gap": 2.3,
+  "tw_5d": -0.6,
+  "m_prev": -0.8
+ },
+ "m_hat bps": 3.5341883012650994,
+ "threshold bps": 20.265616553834825,
+ "bet": "none",
+ "m actual (Yahoo)": -0.04577154753307441
+}
+
+univariate corr with m (winsorized signals):
+        dev corr  test corr  test 2020-22  test 2023-26
+ndx       -0.110     -0.095        -0.113        -0.073
+sox_x      0.014     -0.062        -0.037        -0.082
+vix        0.093      0.074         0.089         0.060
+nk_gap    -0.046     -0.060        -0.081        -0.040
+ks_gap    -0.034     -0.061        -0.082        -0.049
+tw_5d     -0.026     -0.023         0.031        -0.068
+m_prev    -0.067     -0.039        -0.067        -0.012
+
+Asian first hour (descriptive, best case): {
+ "N225": {
+  "days": 675,
+  "from": "2023-11-16",
+  "corr fade": -0.06124952989530131,
+  "corr gap+fade": -0.06365270865986726,
+  "mean m by fade quintile (bps, low->high)": [
+   9.5,
+   -11.5,
+   -10.4,
+   -1.4,
+   -2.6
+  ],
+  "share m<0 in lowest fade quintile": 0.43703703703703706,
+  "Nov 16 fade": -0.008603869993661917,
+  "fade t beyond m_hat": -1.6782154271587015
+ },
+ "KS11": {
+  "days": 685,
+  "from": "2023-11-15",
+  "corr fade": -0.022742584699453356,
+  "corr gap+fade": -0.06176230105972408,
+  "mean m by fade quintile (bps, low->high)": [
+   -14.4,
+   -5.8,
+   2.7,
+   -0.2,
+   -0.8
+  ],
+  "share m<0 in lowest fade quintile": 0.5182481751824818,
+  "Nov 16 fade": -0.005435941546509948,
+  "fade t beyond m_hat": -0.6144717731754674
+ }
+}
+
+TX_OI (descriptive): {
+ "days": 1428,
+ "corr level": 0.008137830905524751,
+ "corr change": 0.08139445555031838,
+ "corr z250": 0.022386567313802855,
+ "mean m by z250 decile (bps, most short->most long)": [
+  -3.2,
+  2.4,
+  -9.2,
+  -9.0,
+  -3.1,
+  0.8,
+  -7.1,
+  -2.8,
+  -4.1,
+  2.8
+ ],
+ "share m<0, most-short decile": 0.48951048951048953,
+ "Nov 16 level (carried forward)": -104271.0,
+ "record low before Nov 12": -104271.0
+}

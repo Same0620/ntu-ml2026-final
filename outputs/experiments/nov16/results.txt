@@ -1,0 +1,46 @@
+A. Nov 16 (50 stocks, Yahoo open/close)
+  market (equal-weight open->close) -4.58%; 47 of 50 fell
+  cross-section: r = -1.20% + -3.85% x beta_250 (a beta-0 stock still fell -1.20%)
+  model (31 ones)      total   -52 bps = count tilt  -110 + stock picking  +58
+  all 0s               total  +458 bps = count tilt  +458 + stock picking   +0
+  teammate (6 ones)    total  +415 bps = count tilt  +348 + stock picking  +67
+  model score s: rank IC with r +0.167, with beta-residual r -0.267; rank corr(s, beta) -0.372
+
+B. Walk-forward 2022-01-03..2026-10-30, 1168 days, lgbm_res_bag + beta_neutral_cap
+  mean score +13.2 bps/day (sd 35); count tilt -0.8, stock picking +14.0
+  variance of the daily score: tilt 28%, picking 125%, covariance -53%
+  implied by the IC: Pearson IC 0.097 x cross-sectional sd 1.68% x sqrt(2/pi) = 13.3 bps/day vs actual stock picking 14.0
+  by the day's market move (bps; ic = daily rank IC):
+             days  market  share_ones  score  tilt  pick     ic  xs_sd
+  bucket                                                              
+  <= -2%       18  -248.0        0.52   36.9  -4.9  41.8  0.151  250.0
+  -2..-1%      90  -132.0        0.58   21.0 -19.4  40.4  0.204  196.0
+  -1..-0.3%   272   -57.0        0.60   11.4 -11.3  22.7  0.162  163.0
+  flat        416     1.0        0.60   11.4   0.1  11.3  0.097  153.0
+  +0.3..1%    301    57.0        0.59   13.7  10.5   3.2  0.045  167.0
+  +1..2%       65   132.0        0.55   11.8  14.6  -2.9  0.041  215.0
+  >= +2%        6   324.0        0.46   21.6 -31.9  53.5  0.171  312.0
+  days with |market| >= 2%: 2% of days, 4% of the absolute daily score; worst 10 days sum -826 bps vs total +15402
+
+  49 inputs, 1168 days, 18 crash days (market <= -2%)
+  input families (composite = mean of the family's ICs, each oriented by its historical sign):
+                                   n  mean_abs_ic  best_t  worked_nov16  composite_ic  composite_ic_crash
+  family                                                                                                 
+  beta / US exposure               6        0.042   8.176        -0.062         0.042               0.303
+  institutional flows             10        0.013   4.177        -0.016         0.013               0.064
+  intraday vs overnight tendency  11        0.064  11.269        -0.204         0.064               0.264
+  short-term reversal / momentum  15        0.017   8.424        -0.039         0.017               0.056
+  volatility / liquidity           7        0.040   8.508        -0.007         0.040               0.271
+  corr of the families' daily composite ICs:
+                                  intraday vs overnight tendency  short-term reversal / momentum  institutional flows  volatility / liquidity  beta / US exposure
+  intraday vs overnight tendency                            1.00                            0.32                 0.47                    0.76                0.79
+  short-term reversal / momentum                            0.32                            1.00                 0.04                    0.45                0.37
+  institutional flows                                       0.47                            0.04                 1.00                    0.37                0.42
+  volatility / liquidity                                    0.76                            0.45                 0.37                    1.00                0.87
+  beta / US exposure                                        0.79                            0.37                 0.42                    0.87                1.00
+  effective number of independent signals (participation ratio of the IC correlation matrix): 7.7 of 49
+  if the 49 inputs were independent, combined IC = sqrt(sum IC^2) = 0.302; the model reaches 0.105; the best single input 0.088 (intra_minus_gap_250)
+
+  Nov 16, inputs that helped / hurt most beyond beta (worked_nov16 = historical sign x that day's residual IC):
+   helped: mom_10 +0.29, foreign_net_1 +0.26, mom_5 +0.22, dealer_self_net_5 +0.21, log_vol_rel +0.21, dealer_self_net_1 +0.20
+   hurt: macd_n -0.42, intra_mean_20 -0.37, intra_mean_500 -0.33, intra_mean_250 -0.33, mom_20 -0.29, intra_mean_5 -0.28
