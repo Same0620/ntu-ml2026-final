@@ -1,0 +1,82 @@
+A. Nov 16: m = -458 bps (Yahoo open/close, 50 stocks)
+                                     ones  score_bps  market_part  picking  agree_teammate
+submitted (default)                  31.0     -51.76      -109.85    58.09            0.50
+teammate                              6.0     414.92       347.86    67.06            1.00
+ridge_r_xs | sign                    21.0     168.50        73.23    95.26            0.70
+ridge_r_all | sign                   19.0     226.57       109.85   116.72            0.70
+ridge_r_all_hi | sign                24.0     153.51        18.31   135.20            0.64
+lgbm_r_bag | sign                    36.0    -159.72      -201.39    41.67            0.40
+default rank + ridge_r_xs count      21.0     100.80        73.23    27.57            0.66
+default rank + ridge_r_all count     19.0     141.69       109.85    31.84            0.70
+default rank + ridge_r_all_hi count  24.0      58.85        18.31    40.54            0.60
+default rank + lgbm_r_bag count      36.0    -156.22      -201.39    45.18            0.40
+all 0                                 0.0     457.72       457.72     0.00            0.88
+  ridge_r_xs: mean prediction -6.0 bps, sd across stocks 14.9 bps, rank IC with r +0.57
+  ridge_r_all: mean prediction -5.4 bps, sd across stocks 20.8 bps, rank IC with r +0.51
+  ridge_r_all_hi: mean prediction -3.8 bps, sd across stocks 13.5 bps, rank IC with r +0.63
+  lgbm_r_bag: mean prediction +5.6 bps, sd across stocks 13.6 bps, rank IC with r +0.23
+  market model ridge: m_hat for Nov 16 = -0.1 bps
+  market model us_rev: m_hat for Nov 16 = +4.3 bps
+  market model us_rev_g90: m_hat for Nov 16 = +0.0 bps
+  US inputs that morning: us_ndx_r1 -0.0091, us_spx_r1 -0.0040, us_vix_chg +0.0321, mkt_cc_1 +0.0176, twii_r1 +0.0135, kospi_r1 -0.0098
+
+B. Totals over 28 sessions, all 1141 contiguous windows 2022-01..2026-10 (score units x 1e4 = bps)
+                                        mean       sd       5%      95%  P(>0)  P(>200)  P(>400)  P(>600)  P(>867)  P(>1000)
+default                              389.061  198.576   75.421  717.605  0.976    0.843    0.465    0.138    0.012     0.005
+cap (no gate)                        358.160  168.966   91.381  669.510  0.993    0.838    0.351    0.106    0.002     0.000
+g90 (both legs)                      361.094  228.493    3.199  746.873  0.950    0.795    0.424    0.116    0.022     0.008
+H3 ev+ridge (lgbm_res_bag)           343.800  236.618   -9.158  747.482  0.943    0.710    0.408    0.124    0.026     0.004
+ridge_r_all | sign                   311.187  319.381 -169.745  945.211  0.860    0.639    0.350    0.143    0.061     0.042
+H1 default rank + ridge_r_all count  318.416  298.802 -126.324  805.967  0.877    0.665    0.374    0.160    0.039     0.017
+lgbm_r_bag | sign                    186.358  364.269 -443.247  845.199  0.698    0.503    0.262    0.095    0.046     0.020
+H2 default rank + lgbm_r count       170.116  369.410 -528.064  786.219  0.708    0.509    0.232    0.089    0.024     0.013
+all-in on MarketRidge sign           160.706  400.172 -413.665  859.553  0.614    0.435    0.260    0.137    0.050     0.038
+all 0                                 93.932  362.693 -453.514  667.253  0.599    0.334    0.181    0.075    0.025     0.020
+all-in coin flip                       4.522  434.623 -777.604  686.395  0.524    0.294    0.160    0.070    0.025     0.017
+  867 = what we need to end level with a rival who is 467 bps ahead today (+415 vs -52) and then earns the default's mean (400).
+
+C. P(our 28-session total beats a rival's by more than a gap); rival = a file with the default's distribution on an
+   independent window (an equally skilled neutral team; independence overstates how far two neutral teams drift apart)
+                                     gap 0  gap 100  gap 250  gap 467
+default                              0.499    0.355    0.181    0.048
+cap (no gate)                        0.445    0.298    0.140    0.031
+g90 (both legs)                      0.464    0.326    0.165    0.050
+H3 ev+ridge (lgbm_res_bag)           0.437    0.314    0.165    0.050
+ridge_r_all | sign                   0.395    0.289    0.169    0.078
+H1 default rank + ridge_r_all count  0.414    0.305    0.175    0.066
+lgbm_r_bag | sign                    0.304    0.218    0.124    0.055
+H2 default rank + lgbm_r count       0.295    0.207    0.115    0.045
+all-in on MarketRidge sign           0.287    0.220    0.142    0.070
+all 0                                0.218    0.156    0.088    0.038
+all-in coin flip                     0.191    0.137    0.081    0.034
+
+D. Field simulation (ASSUMED field, see memo): 58 rivals over the same 28 days; rank of our file by total.
+   calibration from 18 practice teams with 8+ days: market_beta mean -0.14, sd 0.29; calm-day average minus ours on the same days +2.6 bps (sd across teams 12, mostly sampling noise); rival picking skill set to ours (13.2 bps/day) + half of each team's deviation
+
+   D1. fresh start (no Nov 16), 28 sessions:
+                                     mean rank  P(top 3)  P(top 10)  P(top half)  P(bottom 10)
+default                                 25.709     0.023      0.147        0.623         0.045
+cap (no gate)                           27.898     0.009      0.100        0.552         0.034
+g90 (both legs)                         27.563     0.036      0.131        0.585         0.081
+H3 ev+ridge (lgbm_res_bag)              28.675     0.030      0.138        0.551         0.103
+ridge_r_all | sign                      31.493     0.054      0.123        0.477         0.177
+H1 default rank + ridge_r_all count     30.711     0.039      0.132        0.492         0.146
+lgbm_r_bag | sign                       36.782     0.046      0.085        0.366         0.331
+H2 default rank + lgbm_r count          37.028     0.036      0.084        0.357         0.319
+all-in on MarketRidge sign              38.568     0.063      0.128        0.324         0.431
+all 0                                   42.703     0.010      0.045        0.232         0.457
+all-in coin flip                        43.991     0.030      0.065        0.202         0.523
+
+   D2. with Nov 16 banked (we are at -52 bps; rivals as assumed), then 28 sessions:
+                                     mean rank  P(top 3)  P(top 10)  P(top half)  P(bottom 10)
+default                                 34.446     0.002      0.027        0.355         0.088
+cap (no gate)                           36.678     0.000      0.011        0.256         0.085
+g90 (both legs)                         35.820     0.004      0.036        0.311         0.129
+H3 ev+ridge (lgbm_res_bag)              37.164     0.001      0.029        0.295         0.197
+ridge_r_all | sign                      38.433     0.015      0.059        0.257         0.253
+H1 default rank + ridge_r_all count     38.200     0.008      0.041        0.257         0.243
+lgbm_r_bag | sign                       42.580     0.011      0.048        0.187         0.407
+H2 default rank + lgbm_r count          42.993     0.007      0.038        0.174         0.414
+all-in on MarketRidge sign              43.305     0.012      0.054        0.196         0.488
+all 0                                   46.604     0.000      0.016        0.118         0.546
+all-in coin flip                        47.651     0.007      0.027        0.115         0.608

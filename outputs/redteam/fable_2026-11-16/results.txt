@@ -1,0 +1,106 @@
+days 1168 (2022-01-03..2026-10-30); market m: mean -3.27 bps, sd 76.3, mean|m| 56.3
+
+== Summary (bps; vs_def = paired difference with the default, NW lag 5) ==
+                                       bps   nw_t     sd  vs_def  vs_def_t  mkt_part  mkt_t  pick_part  ones_mean  ones_sd  corr(tilt,m)  P(28tot<0)  28tot_mean  28tot_sd   worst  worst10    best  y2022  y2023  y2024  y2025  y2026
+default                              14.29  11.13  42.00    0.00      0.00      0.97   1.07      13.32      30.67     5.66          0.10        0.02        0.04      0.02 -270.35 -1201.50  510.99  17.01  11.33  11.97  12.12  19.99
+cap (no gate)                        13.19  12.86  35.10   -1.10     -1.54     -0.81  -1.65      14.00      29.66     4.32         -0.02        0.01        0.04      0.02 -100.82  -825.90  173.73  14.36  11.33  11.98  10.42  18.85
+all 0                                 3.27   1.55  76.33  -11.01     -4.23      3.27   1.55       0.00       0.00     0.00           NaN        0.40        0.01      0.04 -510.99 -2706.05  384.38   3.68  -0.45   3.38   4.48   5.66
+ridge_r_xs | sign                    10.59   8.04  48.95   -3.70     -2.31      0.29   0.67      10.29      21.68     3.61         -0.01        0.07        0.03      0.02 -235.22 -1472.12  236.41   7.49  10.28  11.60   9.35  15.09
+ridge_r_all | sign                   10.95   6.04  59.59   -3.34     -1.77      4.43   2.87       6.52      21.98    14.48          0.09        0.14        0.03      0.03 -285.94 -1777.07  510.99  13.61   8.32  12.95   9.64   9.97
+ridge_r_all_hi | sign                10.14   5.80  62.07   -4.15     -2.34      3.59   2.63       6.55      20.71    11.28          0.09        0.15        0.03      0.03 -314.03 -2057.89  510.99   8.74   8.41  11.84  11.34  10.42
+lgbm_r_bag | sign                     6.58   3.41  63.01   -7.71     -3.88     -0.61  -0.34       7.19      23.19    17.01         -0.02        0.30        0.02      0.04 -285.94 -2171.32  510.99   9.57   5.57   6.13   9.62   0.90
+H1 default rank + ridge_r_all count  11.35   6.60  56.89   -2.94     -1.72      4.43   2.87       6.92      21.98    14.48          0.09        0.12        0.03      0.03 -285.94 -1798.73  510.99  12.62   9.01  13.30  11.00  10.64
+H2 default rank + lgbm_r count        6.01   3.17  60.75   -8.28     -4.20     -0.61  -0.34       6.62      23.19    17.01         -0.02        0.29        0.02      0.04 -285.94 -2092.42  510.99   9.15   5.32   7.24   8.41  -1.53
+H3 ev+ridge (lgbm_res_bag)           12.63   9.06  48.30   -1.66     -1.45      0.24   0.24      12.39      29.84     7.40          0.04        0.06        0.03      0.02 -223.69 -1593.49  514.57  13.66  10.27  14.00  10.44  15.20
+
+paired difference by year (bps/day):
+date                                  2022   2023  2024  2025   2026
+default                               0.00   0.00  0.00  0.00   0.00
+cap (no gate)                        -2.65   0.00  0.00 -1.69  -1.14
+all 0                               -13.33 -11.78 -8.60 -7.64 -14.32
+ridge_r_xs | sign                    -9.52  -1.04 -0.38 -2.77  -4.89
+ridge_r_all | sign                   -3.39  -3.00  0.97 -2.48 -10.02
+ridge_r_all_hi | sign                -8.26  -2.91 -0.14 -0.78  -9.57
+lgbm_r_bag | sign                    -7.44  -5.76 -5.85 -2.49 -19.08
+H1 default rank + ridge_r_all count  -4.39  -2.31  1.32 -1.11  -9.34
+H2 default rank + lgbm_r count       -7.86  -6.01 -4.73 -3.71 -21.51
+H3 ev+ridge (lgbm_res_bag)           -3.35  -1.05  2.02 -1.67  -4.79
+
+== Score by the day's market move (bps) ==
+days: <=-2% 18, -2..-1% 90, -1..-0.3% 272, flat 416, +0.3..1% 301, +1..2% 65, >=+2% 6
+r                                    <=-2%  -2..-1%  -1..-0.3%  flat  +0.3..1%  +1..2%  >=+2%
+default                               12.3     16.1       10.2  11.7      16.2    22.8  171.9
+cap (no gate)                         36.9     21.0       11.4  11.4      13.7    11.8   21.6
+all 0                                248.5    131.5       57.5  -1.0     -57.0  -132.3 -323.9
+ridge_r_xs | sign                    116.9     72.5       33.8   6.8     -16.4   -42.5 -105.2
+ridge_r_all | sign                   157.5     54.6       26.4   5.3     -10.1   -23.9   39.8
+ridge_r_all_hi | sign                168.6     73.0       35.0   5.0     -19.0   -48.8  -80.0
+lgbm_r_bag | sign                     69.4     24.9       20.8   4.5      -8.6   -15.9   41.3
+H1 default rank + ridge_r_all count  128.3     45.6       22.8   6.1      -4.2   -13.3   42.7
+H2 default rank + lgbm_r count        57.2     18.8       15.2   5.5      -5.4   -12.6   57.9
+H3 ev+ridge (lgbm_res_bag)            58.1     17.6       12.7   8.4      12.5    20.5   14.5
+
+== Share of 1s by the day's market move ==
+r                                    <=-2%  -2..-1%  -1..-0.3%  flat  +0.3..1%  +1..2%  >=+2%
+default                               0.55     0.60       0.61  0.62      0.62    0.61   0.76
+cap (no gate)                         0.52     0.58       0.60  0.60      0.59    0.55   0.46
+all 0                                 0.00     0.00       0.00  0.00      0.00    0.00   0.00
+ridge_r_xs | sign                     0.43     0.43       0.43  0.44      0.43    0.42   0.41
+ridge_r_all | sign                    0.27     0.39       0.42  0.46      0.44    0.47   0.50
+ridge_r_all_hi | sign                 0.27     0.38       0.39  0.44      0.42    0.40   0.39
+lgbm_r_bag | sign                     0.47     0.50       0.45  0.49      0.43    0.45   0.55
+H1 default rank + ridge_r_all count   0.27     0.39       0.42  0.46      0.44    0.47   0.50
+H2 default rank + lgbm_r count        0.47     0.50       0.45  0.49      0.43    0.45   0.55
+H3 ev+ridge (lgbm_res_bag)            0.53     0.61       0.58  0.61      0.60    0.59   0.44
+
+== Market part by bucket (bps) ==
+r                                    <=-2%  -2..-1%  -1..-0.3%  flat  +0.3..1%  +1..2%  >=+2%
+default                              -24.1    -23.9      -12.8   0.4      13.7    28.9  176.3
+cap (no gate)                         -4.9    -19.4      -11.3   0.1      10.5    14.6  -31.9
+all 0                                248.5    131.5       57.5  -1.0     -57.0  -132.3 -323.9
+ridge_r_xs | sign                     34.3     20.3        7.6  -0.3      -7.7   -20.5  -66.4
+ridge_r_all | sign                   118.9     27.9       10.4  -0.4      -5.8    -9.9   38.7
+ridge_r_all_hi | sign                121.1     31.5       13.4  -0.3      -8.2   -26.2  -32.7
+lgbm_r_bag | sign                     29.2     -1.6        6.6  -0.1      -7.6   -13.8   59.1
+H1 default rank + ridge_r_all count  118.9     27.9       10.4  -0.4      -5.8    -9.9   38.7
+H2 default rank + lgbm_r count        29.2     -1.6        6.6  -0.1      -7.6   -13.8   59.1
+H3 ev+ridge (lgbm_res_bag)            -4.7    -28.0       -8.6   0.4      11.6    24.2    0.8
+
+== Stock-picking part by bucket (bps) ==
+r                                    <=-2%  -2..-1%  -1..-0.3%  flat  +0.3..1%  +1..2%  >=+2%
+default                               36.4     40.0       23.0  11.3       2.6    -6.1   -4.3
+cap (no gate)                         41.8     40.4       22.7  11.3       3.2    -2.9   53.5
+all 0                                  0.0      0.0        0.0   0.0       0.0     0.0    0.0
+ridge_r_xs | sign                     82.6     52.2       26.2   7.1      -8.6   -21.9  -38.8
+ridge_r_all | sign                    38.7     26.6       16.0   5.7      -4.3   -14.0    1.0
+ridge_r_all_hi | sign                 47.5     41.5       21.5   5.3     -10.8   -22.6  -47.2
+lgbm_r_bag | sign                     40.2     26.5       14.2   4.7      -0.9    -2.1  -17.7
+H1 default rank + ridge_r_all count    9.4     17.7       12.4   6.5       1.6    -3.4    3.9
+H2 default rank + lgbm_r count        28.0     20.4        8.6   5.6       2.2     1.2   -1.2
+H3 ev+ridge (lgbm_res_bag)            62.8     45.5       21.3   8.0       0.9    -3.7   13.7
+
+== Does a daily view predict m? (walk-forward) ==
+  MarketRidge m_hat                    corr +0.108  rank corr +0.059  sign hit 53.1%  all-in on its sign +5.7 bps/day (NW t +2.62); 2022:+0.12 2023:+0.07 2024:+0.07 2025:+0.27 2026:-0.05
+  us_rev m_hat                         corr +0.068  rank corr +0.040  sign hit 51.4%  all-in on its sign +2.8 bps/day (NW t +1.31); 2022:+0.11 2023:+0.03 2024:+0.02 2025:+0.09 2026:+0.07
+  default mean score                   corr -0.084  rank corr -0.035  sign hit 51.1%  all-in on its sign -2.6 bps/day (NW t -1.23); 2022:-0.14 2023:-0.12 2024:-0.07 2025:-0.02 2026:-0.07
+  ridge_r_xs mean prediction           corr -0.050  rank corr -0.043  sign hit 49.6%  all-in on its sign +3.7 bps/day (NW t +1.75); 2022:-0.19 2023:+0.08 2024:+0.06 2025:-0.06 2026:-0.06
+  ridge_r_xs share of 1s - its mean    corr -0.013  rank corr -0.005  sign hit 49.1%  all-in on its sign -1.1 bps/day (NW t -0.52); 2022:-0.17 2023:+0.12 2024:+0.06 2025:-0.05 2026:+0.02
+  ridge_r_all mean prediction          corr +0.112  rank corr +0.068  sign hit 51.1%  all-in on its sign +6.0 bps/day (NW t +2.74); 2022:+0.12 2023:+0.07 2024:+0.13 2025:+0.23 2026:-0.01
+  ridge_r_all share of 1s - its mean   corr +0.091  rank corr +0.071  sign hit 52.0%  all-in on its sign +5.8 bps/day (NW t +2.60); 2022:+0.12 2023:+0.06 2024:+0.12 2025:+0.09 2026:+0.05
+  ridge_r_all_hi mean prediction       corr +0.104  rank corr +0.061  sign hit 52.0%  all-in on its sign +5.6 bps/day (NW t +2.54); 2022:+0.11 2023:+0.08 2024:+0.11 2025:+0.25 2026:-0.04
+  ridge_r_all_hi share of 1s - its mean corr +0.088  rank corr +0.065  sign hit 50.9%  all-in on its sign +3.6 bps/day (NW t +1.58); 2022:+0.08 2023:+0.10 2024:+0.14 2025:+0.12 2026:+0.01
+  lgbm_r_bag mean prediction           corr +0.045  rank corr -0.012  sign hit 49.3%  all-in on its sign -0.1 bps/day (NW t -0.06); 2022:+0.02 2023:+0.02 2024:-0.00 2025:+0.26 2026:-0.07
+  lgbm_r_bag share of 1s - its mean    corr -0.016  rank corr -0.025  sign hit 48.1%  all-in on its sign -2.6 bps/day (NW t -1.12); 2022:+0.02 2023:-0.02 2024:-0.02 2025:+0.03 2026:-0.11
+
+== Q1: what a market view is worth (bps/day), as a function of forecast quality rho = corr(m_hat, m) ==
+  baseline: cap (no gate) 13.19; perfect sign all-in = mean|m| = 56.3
+ rho  hit  all-in  ones 15/35  ones 10/40  cap count +-5  sim_sd_allin
+1.00 1.00   56.23       29.28       37.80          22.76          0.00
+0.50 0.65   28.32       20.35       23.54          17.34          1.84
+0.30 0.59   17.50       16.88       18.07          15.45          2.03
+0.20 0.56   11.54       14.95       14.90          14.18          2.07
+0.10 0.53    6.54       13.20       12.29          13.21          2.05
+0.05 0.51    2.76       12.07       10.47          12.59          2.13
+0.00 0.50    0.01       11.04        8.94          11.89          2.27
+  (m_hat = rho*z(m) + noise, only its sign is used, a bet every day; 30 noise draws per rho.
+   'ones a/b': default ranking, a ones if m_hat<0, b if m_hat>0; 'cap count +-5': the cap file's count +-5)
