@@ -389,3 +389,9 @@ because its level is a time-weighted mean of recent market moves and the crash d
   times the stock's mean return). Against C the per-stock model is higher on 12 of 50 stocks, with no persistence (-0.07).
 - *Fit times.* E 1.4 s for 300 models, F 0.24 s (author), G about 41 s and H about 16 s (the authors' estimators and settings, timed by us on our rows of the same shape).
 - *Recommendation.* Not reopened, as planned: C with the fixed rule. The report was rewritten in the new outline; the old one is kept in `reports/final_report_backup_1229/`.
+
+**Presentation of the report, 2026-12-30 (02:40). No new experiment.** The report is written as one team's work, so it no longer separates the approaches by who built them. The two ridges are
+one approach now: the ridge on daily ranks stays (A), and the ridge on the 12 mined formulas is reported in the factor-mining paragraph only. The report therefore has seven approaches and new letters:
+A ridge, B LightGBM (C above), C MLP (D above), D linear committee (E above), E daily ridge (F above), F two-layer ensemble (G above), G bagged network (H above). Everything above this note keeps the old letters.
+Ranges quoted for the fixed-rule approaches were recomputed without the formula ridge (for example stock picking in the test +7.9 to +9.5 instead of +7.9 to +10.5). The recommendation is unchanged (LightGBM, now B).
+The copy of the committee's code moved from `teammates/E/` to `committee/`.

@@ -3,9 +3,8 @@
 \begin{center}
 {\Large\bfseries Predicting the Intraday Direction of 50 Taiwan Stocks}\\[3pt]
 Machine Learning Final Project, NTU, Fall 2026\\[2pt]
-Team {\cjk 你是憨包吧我檔名有寫}\quad \textcolor{red}{[FILL IN: members, student IDs]}
+Team {\cjk 你是憨包吧我檔名有寫}\quad \textcolor{red}{[FILL IN: members]}
 \end{center}
-\textbf{Summary.} The four of us built eight approaches, and we score all of them here on the same days with one piece of code: ridge on daily ranks (A), mined formulas (B), bagged LightGBM (C), two neural networks (D, H), a committee of small linear models per stock (E), a ridge refitted every morning (F) and a two-layer ensemble (G). They fall into two camps. A--D rank the stocks and let a fixed rule decide how many get a 1: small, steady gains in both phases. E--H answer by the sign of a forecast, which is also a bet on the market: 1.5 to 3.5 times the daily swings, and most of their test total comes from three crash days. We recommend \textbf{C, LightGBM averaged over five seeds with the beta-neutral rule}: 13.2 bps/day over 1,168 backtest days ($t$ 12.9), $+9.3\%$ in validation and $+6.1\%$ in the test. What did \emph{not} work: no model picks the number of 1s better than the fixed rule outside the crash, removing black-swan days helps only the per-stock model, and none of 49 further ideas passed its confirmation test.
 \setcounter{section}{-1}
 \input{body_methods}
 \input{body_results}

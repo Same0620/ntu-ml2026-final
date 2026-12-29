@@ -1,4 +1,4 @@
-"""LaTeX tables of the report that hold the teammates' approaches, from tables/team_*.csv (amendment 7).
+"""LaTeX tables of the report that compare all approaches, from tables/team_*.csv (amendment 7).
 
     REPORT_PANEL=_final python -X utf8 -W ignore team_report.py     -> reports/final_report/table_team.tex, table_roles.tex
 """
@@ -21,9 +21,10 @@ def num(v, nd=1, sign=False):
     return "$" + t.replace("-", "-") + "$"
 
 
-ROWS = [("A", r"A\enspace Ridge on ranks"), ("B", r"B\enspace Formulas + ridge"), ("C", r"\textbf{C\enspace LightGBM}"), ("D", r"D\enspace MLP"), None,
-        ("E1", r"E1\enspace Committee, per stock"), ("E2", r"E2\enspace pooled, 3 groups"), ("E3", r"E3\enspace pooled, 1 group"),
-        ("F", r"F\enspace Daily ridge (author)"), ("F rebuild", r"F*\enspace our rebuild"), ("G", r"G\enspace Two-layer ensemble"), ("D2", r"H\enspace Bagged MLP"), None,
+# key in tables/team_main.csv (the names used in the code) -> row label with the letter used in the report (README.md has the mapping)
+ROWS = [("A", r"A\enspace Ridge"), ("C", r"\textbf{B\enspace LightGBM}"), ("D", r"C\enspace MLP"), None,
+        ("E1", r"D1\enspace Committee, per stock"), ("E2", r"D2\enspace pooled, 3 groups"), ("E3", r"D3\enspace pooled, 1 group"),
+        ("F", r"E\enspace Daily ridge"), ("F rebuild", r"E*\enspace rebuilt on the pool"), ("G", r"F\enspace Two-layer ensemble"), ("D2", r"G\enspace Bagged MLP"), None,
         ("all 0s", "all 0s")]
 
 
@@ -58,8 +59,8 @@ def roles_table():
     left = [("Fixed rule", g.loc["default"], None, gc.loc["default", "bps"]),
             ("25 ones every day", g.loc["25/25"], g.loc["25/25"], gc.loc["25/25", "bps"]),
             ("Ridge predicts the best cut", g.loc["ridge"], g.loc["ridge"], gc.loc["ridge", "bps"]),
-            (r"Market forecast $\hat m$; 1 if $\beta\hat m+s>0$", g.loc["market model"], g.loc["market model"], gc.loc["market model", "bps"]),
-            ("As many 1s as F* gives", rec.loc[("2023-Oct 26", "cut_recency")], rec.loc[("2023-Oct 26", "cut_recency")], rec.loc[("contest", "cut_recency"), "bps"])]
+            (r"Market forecast $\hat m$, 1 if $\beta\hat m+s>0$", g.loc["market model"], g.loc["market model"], gc.loc["market model", "bps"]),
+            ("As many 1s as E* gives", rec.loc[("2023-Oct 26", "cut_recency")], rec.loc[("2023-Oct 26", "cut_recency")], rec.loc[("contest", "cut_recency"), "bps"])]
     from common import nw_t, panel
     day = panel()[3]
     wf = pd.concat([pd.read_pickle(f) for f in sorted((CACHE / "preds/wf").glob("lgbm_bag_20??-??_20??-??.pkl"))]).sort_values(["date", "sid"]).reset_index(drop=True)
@@ -71,11 +72,11 @@ def roles_table():
     assert abs(d0.mean() - g.loc["default", "bps"]) < 1e-6
     left.append(("Fixed rule + market gate", dict(bps=d1.mean(), worst=d1.min()), dict(diff=(d1 - d0).mean(), t=nw_t(d1 - d0)), gate.mean()))
     print(f"market gate in the test: {gate.sum() / 100:.2f}% = {gate.mean():.2f} bps/day (default {daily(s2).sum() / 100:.2f}%); it changed {int((gate != daily(s2)).sum())} days")
-    right = [("Fixed rule", "C"), ("E1", "E1"), ("E2", "E2"), ("F*", "F rebuild"), ("G", "G"), ("H", "D2")]
+    right = [("Fixed rule", "C"), ("D1", "E1"), ("D2", "E2"), ("E*", "F rebuild"), ("F", "G"), ("G", "D2")]
     L = [r"\begin{tabular}{@{}l rrrr@{\hspace{14pt}}l rr rr@{}}\toprule",
-         r"& \multicolumn{3}{c}{Backtest 2023 to Oct 2026} & Test & Count of 1s & \multicolumn{2}{c}{C ranks} & \multicolumn{2}{c}{That model alone}\\",
+         r"& \multicolumn{3}{c}{Backtest 2023 to Oct 2026} & Test & Count of 1s & \multicolumn{2}{c}{B ranks} & \multicolumn{2}{c}{That model alone}\\",
          r"\cmidrule(lr){2-4}\cmidrule(lr){7-8}\cmidrule(l){9-10}",
-         r"C ranks; who cuts & score & worst & vs fixed ($t$) & total & taken from & val. & test & val. & test\\\midrule"]
+         r"B ranks, who cuts & score & worst & vs fixed ($t$) & total & taken from & val. & test & val. & test\\\midrule"]
     for i in range(max(len(left), len(right))):
         c = []
         if i < len(left):

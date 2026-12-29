@@ -47,10 +47,18 @@ def pair(label, a, b, nd=1, ctx=None, sign=True):
 P = {"A": g("ridge_res"), "B": old("factors_report/fridge_res_report"), "C": g("lgbm_bag"), "D": g("mlp_mse")}
 key = {"A": "ridge_res", "B": "fridge", "C": "lgbm_bag", "D": "mlp_mse"}
 D = {k: daily(p) for k, p in P.items()}
-ROW = {"A": "A\\enspace Ridge on ranks", "B": "B\\enspace Formulas + ridge", "C": "C\\enspace LightGBM", "D": "D\\enspace MLP"}
-CARD = {"A": "0.13 s; 1", "B": "0.04 s; 1", "C": "20 s; 1", "D": "1.9 s; 1"}
+# The keys are the names used in the code. The report letters are A = A, C -> B, D -> C, E -> D, F -> E, G -> F, D2 -> G (README.md).
+# "B" in the code is the ridge on the mined formulas, which the report mentions under factor mining only.
+ROW = {"A": "A\\enspace Ridge", "C": "B\\enspace LightGBM", "D": "C\\enspace MLP"}
+CARD = {"A": "0.13 s, once", "C": "20 s, once", "D": "1.9 s, once"}
 TM = pd.read_csv(HERE / "tables/team_main.csv").set_index(["approach", "phase"])
 for k, d in D.items():                                              # criteria table: backtest; results table: our own scoring code against team.py
+    if k == "B":
+        c = "Factor mining"
+        assert d.index.min().year == 2024
+        want("formula ridge, 2024 on", d.mean(), ctx=c); want("its t", nw_t(d), ctx=c); want("ridge on ranks, 2024 on", D["A"].loc["2024":].mean(), ctx=c)
+        want("formula ridge, validation", TM.loc[("B", "val"), "total_pct"], 2, True, ctx=c); want("formula ridge, test", TM.loc[("B", "test"), "total_pct"], 2, True, ctx=c)
+        continue
     want(k + " backtest", d.mean(), ctx=CARD[k]); want(k + " t", nw_t(d), ctx=CARD[k])
     q = pd.read_pickle(CACHE / f"preds/static/{key[k]}.pkl")
     for ph, lab in (("val", "stage1"), ("test", "stage2")):
@@ -59,25 +67,25 @@ for k, d in D.items():                                              # criteria t
         assert abs(z.sum() / 100 - TM.loc[(k, ph), "total_pct"]) < 1e-9, k
         want(f"{k} {ph} mean/sd", z.mean() / z.std(), 2, ctx=CARD[k])
     r = pd.concat([pd.read_pickle(f) for f in sorted((CACHE / "preds/daily").glob(f"{key[k]}_??.pkl"))]).reset_index(drop=True)
-    want(k + " test, refit daily", daily(r).sum() / 100, 2, ctx="Refitting A--D every morning")
+    want(k + " test, refit daily", daily(r).sum() / 100, 2, ctx="Refitting A--C every morning")
 C = D["C"]
 want("C months > 0", 100 * (C.groupby(C.index.to_period("M")).mean() > 0).mean(), 0, ctx="Best long record")
-for k in ("A", "B", "D"):
+for k in ("A", "D"):
     pair("C - " + k, C, D[k], ctx="Best long record", sign=False)
 
 A = D["A"]; B = D["B"]; MSE = D["D"]                                # variants
 for n, c in (("ridge_raw", "A. Ridge on daily ranks"), ("ridge_rel", "A. Ridge on daily ranks")):
     want(n, (daily(g(n)) - A).mean(), sign=True, ctx=c)
-V = [("B. Mined formulas + ridge", old("factors_report_h2h_base/fridge_report_h2h_base"), B), ("B. Mined formulas + ridge", old("factors_report_expand_loose/fridge_report_expand_loose"), B),
-     ("B. Mined formulas + ridge", old("factors_report/flgbm_res_report_bag"), B), ("C. Gradient-boosted trees", old("fresh_us/xgb_res_bag"), C),
-     ("C. Gradient-boosted trees", old("fresh_us/cat_res_bag"), C), ("Factor mining", old("both_report/lgbm_plus_report_bag"), C)]
+V = [("Factor mining", old("factors_report_h2h_base/fridge_report_h2h_base"), B), ("Factor mining", old("factors_report_expand_loose/fridge_report_expand_loose"), B),
+     ("B. Gradient-boosted trees", old("fresh_us/xgb_res_bag"), C),
+     ("B. Gradient-boosted trees", old("fresh_us/cat_res_bag"), C), ("Factor mining", old("both_report/lgbm_plus_report_bag"), C)]
 for c, p, base in V:
     d = daily(p)
     pair(c, d.reindex(base.index).dropna(), base, ctx=c)
 for n in ("lgbm_recent", "lgbm_on_ridge", "lgbm_mono"):
-    want(n, (daily(g(n)) - C).dropna().mean(), sign=True, ctx="C. Gradient-boosted trees")
+    want(n, (daily(g(n)) - C).dropna().mean(), sign=True, ctx="B. Gradient-boosted trees")
 dv = [(daily(g(n)) - MSE).mean() for n in ("mlp_soft", "attn_mse", "attn_soft")]
-want("D variants, lowest", min(dv), sign=True, ctx="D. Neural network"); want("D variants, highest", max(dv), sign=True, ctx="D. Neural network")
+want("D variants, lowest", min(dv), sign=True, ctx="C. Neural network"); want("D variants, highest", max(dv), sign=True, ctx="C. Neural network")
 pair("C - MLP soft", C, daily(g("mlp_soft")), ctx="not settled", sign=False)
 pair("lgbm_raw, sign rule - C", daily(g("lgbm_raw"), "sign"), C)
 for n, base in (("ridge_res", A), ("lgbm_bag", C), ("mlp_mse", MSE)):               # black swans
@@ -118,10 +126,10 @@ T = HERE / "tables"
 TD = pd.read_csv(T / "team_daily.csv", index_col=0, parse_dates=True)
 val, tst = TD.loc[STAGE1[0]:STAGE1[1]], TD.loc[STAGE2[0]:STAGE2[1]]
 tm = lambda k, ph, c: TM.loc[(k, ph), c]      # noqa: E731
-OURS, SIGN = ("A", "B", "C", "D"), ("E1", "E2", "E3", "F", "G", "D2")
-cj = pd.read_csv(CACHE / "team/metrics.csv")                         # the teammates' own totals
+OURS, SIGN = ("A", "C", "D"), ("E1", "E2", "E3", "F", "G", "D2")
+cj = pd.read_csv(CACHE / "team/metrics.csv")                         # the totals from each approach's own code
 print(cj.head(8).to_string())
-c = "Our totals equal"
+c = "Its totals equal"
 for k, v_, t_ in (("E1 answered days", .102881, .016197), ("G", .132214, .063956), ("D2", -.016819, .124883), ("all 0s", -.017129, .187366)):
     assert abs(tm(k, "val", "total_pct") / 100 - v_) < 5e-7 and abs(tm(k, "test", "total_pct") / 100 - t_) < 5e-7, k
     want(k + " val, author's total", tm(k, "val", "total_pct") / 100, 6, ctx=c); want(k + " test, author's total", tm(k, "test", "total_pct") / 100, 6, ctx=c)
@@ -143,7 +151,7 @@ for lab, ks in (("A-D", OURS), ("E-H", ("E1", "E2", "E3", "F rebuild", "G", "D2"
 for k in ("E1", "F", "G", "D2"):
     for p_ in ("val", "test"):
         want(f"mean/sd {k} {p_}", tm(k, p_, "ratio"), 2, ctx=c)
-        want(f"mean/sd {k} {p_} (criteria table)", tm(k, p_, "ratio"), 2, ctx={"E1": "300 models; 1", "F": "0.24 s; 29", "G": "41 s; 29", "D2": "16 s; 29"}[k])
+        want(f"mean/sd {k} {p_} (criteria table)", tm(k, p_, "ratio"), 2, ctx={"E1": "300 models, once", "F": "0.24 s, 29 times", "G": "41 s, 29 times", "D2": "16 s, 29 times"}[k])
 co = pd.read_csv(T / "team_corr.csv", index_col=0)
 v = [co.loc[a, b] for a in OURS for b in OURS if a < b]
 want("correlation within A-D, lowest", min(v), 2, ctx=c); want("highest", max(v), 2, ctx=c)
@@ -157,10 +165,10 @@ v = [tm(k, "test", "n_up") for k in ("E2", "F rebuild", "G", "D2")]; want("ones 
 v = [tm(k, "test", "n_up") for k in OURS]; want("ones A-D low", min(v), 0, ctx=c); want("ones A-D high", max(v), 0, ctx=c)
 want("F* market, val", tm("F rebuild", "val", "market_pct"), ctx=c); want("H market, val", tm("D2", "val", "market_pct"), ctx=c)
 want("largest other market part, val", max(abs(tm(k, "val", "market_pct")) for k in ("A", "B", "C", "D", "E1", "E2", "E3", "G")), ctx=c)
-for k in ("G", "D", "B", "E1", "C", "A"):
+for k in ("G", "D", "E1", "C", "A"):
     want(f"picking {k}, val", tm(k, "val", "picking_pct"), ctx=c)
 SI = pd.read_csv(T / "stages_ideas.csv")
-for st, ks in (("stage2", key.values()), ("stage1", key.values())):
+for st, ks in (("stage2", [key[k] for k in OURS]), ("stage1", [key[k] for k in OURS])):
     v = SI[(SI.stage == st) & SI.model.isin(list(ks))]["picking"]
     want(f"picking per day {st} low", v.min(), 0, ctx=c); want("high", v.max(), 0, ctx=c)
 c = "Black-swan days decide"
@@ -203,7 +211,7 @@ s2 = S0[S0["date"].between(*STAGE2)].reset_index(drop=True)
 want("market gate, test total", daily(s2, "gated_up_cap", day, gate=STAGE2[0]).sum() / 100, 2, ctx=c); want("fixed rule, test total", daily(s2).sum() / 100, 2, sign=True, ctx=c)
 c = "Per stock: which stocks"
 ST = pd.read_csv(T / "team_stock.csv", header=[0, 1], index_col=0).xs("acc", axis=1, level=1)
-models = ["A", "B", "C", "D", "D2", "E1", "E2", "E3", "F rebuild", "G"]
+models = ["A", "C", "D", "D2", "E1", "E2", "E3", "F rebuild", "G"]
 want("lowest accuracy of a stock", ST[models].min().min(), 0, ctx=c); want("highest", ST[models + ["all 0s"]].max().max(), 0, ctx=c)
 want("noise sd, 113 days", 50 / np.sqrt(113), ctx=c); want("sd across stocks, lowest", ST[models].std().min(), ctx=c); want("highest", ST[models].std().max(), ctx=c)
 best = ST[models].idxmax(axis=1).value_counts()
@@ -228,12 +236,12 @@ want("written-down test", SP.loc[("2024-01-01", "E2"), "rho"], 2, True, ctx=c); 
 want("split mid-2024", SP.loc[("2024-07-01", "E2"), "rho"], 2, True, ctx=c); want("split 2025", SP.loc[("2025-01-01", "E2"), "rho"], 2, True, ctx=c)
 want("against C", SP.loc[("2024-01-01", "C"), "rho"], 2, ctx=c)
 want("E1 higher than C on", ((LS[("E1", "score")] - LS[("C", "score")]) > 0).sum(), 0, ctx=c)
-c = "300 models; 1"
+c = "300 models, once"
 want("E1 backtest", EW["E1"].mean(), ctx=c); want("its t", nw_t(EW["E1"]), ctx=c)
 want("C on those days", C.reindex(EW.index).mean(), ctx="The five criteria")
-want("F* backtest", rs.mean(), ctx="0.24 s; 29"); want("its t", nw_t(rs), ctx="0.24 s; 29")
+want("F* backtest", rs.mean(), ctx="0.24 s, 29 times"); want("its t", nw_t(rs), ctx="0.24 s, 29 times")
 TT = pd.read_csv(T / "team_time.csv").set_index("part")["seconds"]
-want("G fit time", TT["G total"], 0, ctx="41 s; 29"); want("H fit time", TT["H: 10 MLPs, 12 epochs, 70% of days each"], 0, ctx="16 s; 29")
+want("G fit time", TT["G total"], 0, ctx="41 s, 29 times"); want("H fit time", TT["H: 10 MLPs, 12 epochs, 70% of days each"], 0, ctx="16 s, 29 times")
 c = "Best long record"
 x = EW["E1"] - C.reindex(EW.index); want("C - E1", -x.mean(), ctx=c); want("its t", -nw_t(x), ctx=c)
 x = rs - cc; want("C - F*", -x.mean(), ctx=c); want("its t", -nw_t(x), ctx=c)

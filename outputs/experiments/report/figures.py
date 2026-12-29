@@ -180,9 +180,9 @@ def fig_ideas():
     f.savefig(HERE / "figures/ideas.png", dpi=170)
 
 
-# ---- all eight approaches (amendment 7). Colours follow the approach, in the fixed order of the palette ----
-TEAM = {"C": "#257de0", "B": "#f47230", "D": "#00b894", "A": "#f2a600", "E": "#ee7fac", "F": "#008a17", "G": "#6a4ce2", "H": "#ec4647"}
-SRC = {"A": "A", "B": "B", "C": "C", "D": "D", "E": "E1", "F": "F", "G": "G", "H": "D2"}      # column in tables/team_daily.csv
+# ---- all seven approaches (amendment 7). Keys are the letters of the report; the colour stays with the approach ----
+TEAM = {"B": "#257de0", "C": "#00b894", "A": "#f2a600", "D": "#ee7fac", "E": "#008a17", "F": "#6a4ce2", "G": "#ec4647"}
+SRC = {"A": "A", "B": "C", "C": "D", "D": "E1", "E": "F", "F": "G", "G": "D2"}      # letter in the report -> column in tables/team_daily.csv
 
 
 def fig_team():
@@ -196,8 +196,8 @@ def fig_team():
         z = x["all 0s"].cumsum() / 100
         ax.plot(range(len(z)), z, color=INK2, lw=1.1, ls=(0, (5, 3)))
         L.append(("all 0s", z.iloc[-1], INK2))
-        for k in "ABCDEFGH":
-            col = SRC[k] if not (k == "F" and ax is a) else "F rebuild"          # the author's replay of F exists per day for the test only
+        for k in "ABCDEFG":
+            col = SRC[k] if not (k == "E" and ax is a) else "F rebuild"          # daily scores of the original daily ridge exist for the test only
             z = x[col].cumsum() / 100
             assert z.notna().all(), (k, col)
             ax.plot(range(len(z)), z, color=TEAM[k], lw=1.5, ls="-" if col != "F rebuild" else (0, (2, 1.5)))
@@ -212,7 +212,7 @@ def fig_team():
         for s in swan_days(panel()[3]["m"], 4):
             if s in x.index:
                 ax.axvline(x.index.get_loc(s), color="#ec4647", lw=.6, alpha=.35, zorder=0)
-    rows = list("ABCDEFGH") + ["all 0s"]
+    rows = list("ABCDEFG") + ["all 0s"]
     for i, k in enumerate(rows):
         col = TEAM.get(k, INK2)
         for j, (ph, dy) in enumerate((("val", -.17), ("test", .17))):
@@ -238,7 +238,7 @@ def fig_stocks():
     L = pd.read_csv(T / "team_stock_long.csv", header=[0, 1], index_col=0)
     f = plt.figure(figsize=(7.1, 1.75))
     a = f.add_axes([.04, .18, .335, .71]); b = f.add_axes([.47, .18, .2, .71]); c = f.add_axes([.785, .18, .205, .71])
-    cols = [("A", "A"), ("B", "B"), ("C", "C"), ("D", "D"), ("E1", "E"), ("F rebuild", "F*"), ("G", "G"), ("D2", "H"), ("all 0s", "all 0s")]
+    cols = [("A", "A"), ("C", "B"), ("D", "C"), ("E1", "D"), ("F rebuild", "E*"), ("G", "F"), ("D2", "G"), ("all 0s", "all 0s")]
     rng = np.random.default_rng(0)
     half = 100 * 1.96 * .5 / np.sqrt(113)
     a.axhspan(50 - half, 50 + half, color="#ececec", lw=0)
@@ -253,18 +253,18 @@ def fig_stocks():
     x, y = L[("E2", "acc")], L[("E1", "acc")]
     lo, hi = 39, 62
     b.plot([lo, hi], [lo, hi], color=INK2, lw=.8)
-    b.plot(x, y, "o", ms=3.4, color=TEAM["E"], mec="white", mew=.4)
+    b.plot(x, y, "o", ms=3.4, color=TEAM["D"], mec="white", mew=.4)
     for sid in (y - x).nlargest(1).index.tolist() + (y - x).nsmallest(2).index.tolist():
         b.annotate(str(sid), (x[sid], y[sid]), (4, -1), textcoords="offset points", fontsize=6.5, va="center")
     b.set_xlim(lo, hi); b.set_ylim(lo, hi)
-    b.set_xlabel("one model for all 50 (E2)"); b.set_ylabel("own model (E1)")
+    b.set_xlabel("one model for all 50 (D2)"); b.set_ylabel("own model (D1)")
     b.set_title("(b) Correct, 1,083 days (%)", x=-.27)
     g1, g2 = L[("E1", "score1")] - L[("E2", "score1")], L[("E1", "score2")] - L[("E2", "score2")]
     rho, pv = spearmanr(g1, g2)
     print(f"own minus pooled, score gain per stock: first half vs second half, Spearman {rho:+.2f} (p {pv:.2f}); accuracy higher for {(y > x).sum()} of 50, "
           f"score higher for {((L[('E1', 'score')] - L[('E2', 'score')]) > 0).sum()}; in both halves {((g1 > 0) & (g2 > 0)).sum()}")
     c.axhline(0, color=INK2, lw=.8); c.axvline(0, color=INK2, lw=.8)
-    c.plot(g1, g2, "o", ms=3.4, color=TEAM["E"], mec="white", mew=.4)
+    c.plot(g1, g2, "o", ms=3.4, color=TEAM["D"], mec="white", mew=.4)
     c.set_xlabel("2022 and 2023"); c.set_ylabel("2024 to Oct 2026")
     c.text(.03, .04, f"rank corr. {rho:+.2f}", transform=c.transAxes, fontsize=7, ha="left")
     c.set_title("(c) Own-model gain (bps/day)", x=-.27)
