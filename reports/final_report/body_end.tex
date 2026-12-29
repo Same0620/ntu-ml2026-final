@@ -6,30 +6,24 @@ We recommend B on the strength of the long backtest. The two contest phases serv
 \item \textbf{Best long record.} B scores 13.2 \bps{} over 1,168 days and is positive in every year and in 97\% of months. It is ahead of A by 3.3 ($t$ 3.8), of C by 2.2 ($t$ 2.5), of D1 by 6.4 on its 1,083 days ($t$ 5.7) and of E* by 7.5 ($t$ 4.0).
 \item \textbf{Steady.} It is positive in a market without trend and in a falling market, with a daily sd near 50 bps where the sign-rule models have 72 to 176.
 \item \textbf{No market forecast needed}, which is the one thing none of the seven approaches did reliably.
-\item \textbf{Cheap and robust.} It fits in 20 s without imputation or scaling and changes little with XGBoost or other losses.
+\item \textbf{Cheap and robust.} It fits in 20 s without imputation or scaling, and XGBoost or other losses change little.
 \end{itemize}
 
 \textbf{Cons.}
 \begin{itemize}
-\item \textbf{Best in neither phase.} It is behind C, F and A in validation, and behind E, D2, G, F and C in the test. If the next month is another falling market, E will win again.
+\item \textbf{Best in neither phase.} It is behind C, F and A in validation, and behind E, D2, G, F and C in the test. If the next month is another falling market, E will win again. F and G have no long backtest at all.
 \item \textbf{No view of the market.} Against all 0s it left 12.6 points on the table in the test.
 \item \textbf{A small edge.} Its score is about 10\% of a perfect one. After allowing for the choices made on the same backtest we expect 11 to 12.5 \bps, and over the 64 configurations tried before the contest an overfitting test in the style of \cite{bailey2017} gives a 12\% chance that we chose an overfitted one.
 \item \textbf{Harder to read} than A or E.
-\item \textbf{A lead that is not settled everywhere.} Over the MLP with the soft-score loss it is 1.5 \bps{} ($t$ 1.8). F and G have no long backtest, so against them the case rests on 113 days.
 \end{itemize}
-
-\textbf{When would we choose differently?} In two cases. If every prediction had to be explained we would take A, which loses a quarter of the score but lets each weight be read. If someone trusts a view of the market, that view can set the count of 1s while B keeps ranking the stocks (Table~\ref{tab:rule}). The next thing we would try is the stock layer of F, the best stock picker in validation, under our fixed rule.
-
-\textbf{Limitations.} The 100 stocks were chosen in 2026, so backtests favour companies that did well. The backtest was used many times. The language model of the factor mining may know market history after 2022. All numbers are replays of fixed pipelines on the data available each morning, while our uploads to the contest mixed several models and some manual choices. The test was not blind: we followed the contest live, E is a replay made afterwards, and this analysis was written with the test scores known. But the configurations of A--C and the black-swan rule were written down before any test score was computed, and no choice in this report was made by a test score.
 
 \section{Reproducibility}
 All code is at \url{https://github.com/Same0620/ntu-ml2026-final}. The README in \nolinkurl{outputs/experiments/report/} lists every command, the package versions and the random seeds, and maps the letters of this report to the scripts. Use of AI tools: Claude (Anthropic) wrote much of the code and drafted this report under our direction.
 
 \section{Workload}
-\textcolor{red}{[FILL IN the four names and correct the tasks if needed.]}
 \begin{itemize}
-\item \textcolor{red}{[name]}: data pipeline and feature pool, approaches A--C, decision rules, black-swan study, joint scoring of all seven approaches, report.
-\item \textcolor{red}{[name]}: approach D in its three versions (inputs, SVM and Bayesian-ridge committee, vote rules).
-\item \textcolor{red}{[name]}: approach E (inputs and pre-open data alignment, grouped ridge, night-session comparison, validation over 180 settings, 29-day replay).
-\item \textcolor{red}{[name]}: approaches F and G (rank and market inputs, US peer baskets, two-layer ensemble, bagged network).
+\item \textbf{B13901082}: data pipeline, feature pool and factor mining, approaches A--C, decision rules, black-swan study, joint scoring of all seven approaches, report.
+\item \textbf{B13902047}: approach D in its three versions (inputs, SVM and Bayesian-ridge committee, vote rules).
+\item \textbf{B13901175}: approach E (night-session inputs, time-weighted ridge, 180 validation settings, 29-day replay).
+\item \textbf{B13902062}: approaches F and G (rank and market inputs, US peer baskets, two-layer ensemble, bagged MLP).
 \end{itemize}

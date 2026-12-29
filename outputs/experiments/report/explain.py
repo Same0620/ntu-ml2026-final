@@ -55,6 +55,7 @@ def importance():
     fam["ridge_share"], fam["lgbm_share"] = 100 * fam["ridge"] / fam["ridge"].sum(), 100 * fam["lgbm"] / fam["lgbm"].sum()
     fam.sort_values("lgbm_share", ascending=False).to_csv(HERE / "tables" / "importance_family.csv", float_format="%.3f")
     print(fam.sort_values("lgbm_share", ascending=False).round(2).to_string())
+    pd.DataFrame({"ridge_bps_per_sd": w, "lgbm_mean_abs_shap_bps": shap}).to_csv(HERE / "tables" / "importance_inputs.csv", float_format="%.3f")
     print("\nridge, effect of +1 sd of rank (bps):\n", w.reindex(w.abs().sort_values(ascending=False).index).head(12).round(2).to_string())
     print("\nLightGBM, mean |SHAP| (bps):\n", shap.sort_values(ascending=False).head(12).round(2).to_string())
 

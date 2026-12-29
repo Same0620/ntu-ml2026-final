@@ -1,15 +1,30 @@
 \section{Terms, data and metrics}\label{sec:terms}
-\subsection{Data} All approaches use the same splits, which follow time, and are scored by the same code.
+The names below are our own. We fix them here so that the rest of the report can use them without confusion.
+
+\subsection{Data} The data start in January 2020. A model is always trained on days that come before the days it is scored on, so it never sees a day it has to predict. We score in three places and name them as follows.
 \begin{itemize}
-\item \textbf{Training}: every day before the scored period.
-\item \textbf{Validation}: Phase 1 of the contest, Jun 1 to Sep 30, 2026 (84 days).
-\item \textbf{Test}: Phase 2, the 29 graded sessions from Nov 16 to Dec 24, 2026.
-\item \textbf{Backtest}: a longer replay from Jan 2022 to Oct 2026 (1,168 days) in which every month is predicted by a model refitted on all earlier days. It is our long-run check.
+\item \textbf{Validation}: Phase 1 of the contest, Jun 1 to Sep 30, 2026 (84 days). Trained on the days before Jun 1.
+\item \textbf{Test}: Phase 2 of the contest, Nov 16 to Dec 24, 2026 (29 days). Trained on the days before Nov 16.
+\item \textbf{Backtest}: Jan 2022 to Oct 2026 (1,168 days), one month at a time. Each month is predicted by a model trained on the days before that month, so a day is scored first and used for training only afterwards.
+\end{itemize}
+The backtest is our long record, because 84 and 29 days are few. It includes validation and ends before the test.
+
+\subsection{Metrics} We write $r$ for a stock's open-to-close return and $S_t$ for the score of day $t$ as defined in the project description. We call the average $r$ of the 50 stocks on day $t$ the \emph{market move} $m_t$.
+\begin{itemize}
+\item \textbf{Units.} A basis point (bp) is $0.01\%$, so a daily score of 10 bps means $0.10\%$. Daily scores, their mean and their standard deviation (sd) are in bps. Totals over a period are in \%.
+\item \textbf{Total.} The sum of the daily scores of a period. It equals the contest's average score times the number of days.
+\item \textbf{Mean$\div$sd.} The mean daily score divided by the sd of the daily scores, that is, the gain per unit of swing.
+\item \textbf{$t$.} The Newey--West $t$-statistic with 5 lags \cite{newey1987}, of the daily scores of one approach or of the daily difference between two. It compares a mean with its noise, and an absolute value above about 2 is unlikely to be luck.
 \end{itemize}
 
-\subsection{Metrics} The daily score $S_t$ is the one defined in the project description. We write $r$ for a stock's open-to-close return and $m_t$ for the average $r$ of the 50 stocks on day $t$, the market move. \emph{Total} is the sum of $S_t$ over a period in \%, which equals the contest's average score times the number of days. \emph{Mean} is in bps per day (1 bp $=0.01\%$). \emph{sd} is the standard deviation of the daily scores and measures swing, \emph{worst} is the lowest daily score, and \emph{mean$\div$sd} is the gain per unit of swing. \emph{Accuracy} is the share of correct answers. $t$ is the Newey--West $t$-statistic with 5 lags \cite{newey1987} of the daily scores, or of the paired daily difference of two approaches.
-
-\subsection{Black swans} A day is a \emph{black swan} if $|m_t|>4\cdot1.4826\cdot\mathrm{MAD}(m_{t-250},\dots,m_{t-1})$, that is, if the market moves more than four robust standard deviations of the previous 250 days (at least 20). A black swan is a \emph{crash} if the market falls and a \emph{jump} if it rises. Every other day is \emph{calm}. We fixed this rule before computing any score. It gives 23 black swans since 2020, 15 crashes and 8 jumps. Validation has two jumps (Jun 9, Jul 21) and one crash (Jun 26). The test has three crashes (Nov 16, 19, 20). Over all its days validation was a \emph{market without trend} ($m_t$ averaged $+2$ bps) and the test a \emph{falling market} ($-65$ bps a day).
+\subsection{Kinds of days}\label{p:days} We label days by the market move $m_t$. These labels are our own definitions for this report, not standard terms, and we fixed the rule before computing any score.
+\begin{itemize}
+\item \textbf{Black swan}: what we call a day on which the market moves more than four robust standard deviations of its previous 250 days (at least 20), that is, $|m_t|>4\cdot1.4826\cdot\mathrm{MAD}(m_{t-250},\dots,m_{t-1})$. There are 23 since 2020.
+\item \textbf{Crash}: a black swan on which the market falls (15 of the 23).
+\item \textbf{Jump}: a black swan on which the market rises (8 of the 23).
+\item \textbf{Calm day}: every other day.
+\end{itemize}
+We set black swans apart because we believe that models like ours cannot predict them. In our view, what an approach scores on such a day shows which side of the market it happened to be on, and not its skill. We also call validation a \emph{market without trend} ($m_t$ averaged $+2$ bps a day, with two jumps on Jun 9 and Jul 21 and one crash on Jun 26) and the test a \emph{falling market} ($-65$ bps a day, with three crashes on Nov 16, 19 and 20).
 
 \section{Feature engineering: one pool of inputs}\label{sec:feat}
 Consider a stock that closed yesterday at 100, opens today at 104 and closes at 102. It gained 2\% from close to close, yet the right answer is 0, because it fell 1.9\% between open and close. The target is an intraday move, so we keep the overnight part and the intraday part of every return as separate inputs \cite{lou2019}. We built one pool of such inputs, and the approaches of Section~\ref{sec:app} all draw from it.
@@ -22,7 +37,7 @@ Every input for day $t$ has to be known before the 09:00 open. Stock inputs ther
 \blocksub{From prices and trades to 120 inputs}\label{p:pool}
 The core of the pool is 49 inputs per stock, the daily rank of each of them, and 22 inputs that describe the whole market. A \emph{daily rank} is a stock's percentile among the 100 stocks on that day, centred at 0. The raw value keeps the size of a move, while the rank removes scale, outliers and whatever moved the whole market. Table~\ref{tab:feat} groups these 120 inputs into eight families.
 
-\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.22}
 \caption{The 120 core inputs. A count includes the raw value and the daily rank. \emph{Share} is the family's part of the mean absolute SHAP value \cite{lundberg2017} of approach B in the year before the test.}\label{tab:feat}
 \begin{tabularx}{\linewidth}{@{}l r X r@{}}\toprule
 Family & Inputs & Examples, all known before the open & Share\\\midrule
@@ -36,14 +51,14 @@ Beta and US exposure & 12 & 60- and 250-day beta to the 100-stock average, Nasda
 Volume and liquidity & 6 & volume and number of trades against their 20-day mean, 20-day turnover & 3.0\%\\\bottomrule
 \end{tabularx}\end{table}
 
-The pool holds three smaller groups as well: comparisons of a stock with its industry and with a basket of US peers (27 US tickers), the night session of TAIFEX index futures, which ends at 05:00, and the formulas found by search below. Models that take raw values use only \emph{ratios}, that is, values already comparable across stocks such as returns or net buying over volume, standardized on the training rows. A missing value becomes the middle rank or the training median, and boosted trees handle it natively. The pool covers all 100 stocks, and an approach trains on all of them unless stated otherwise.
+The pool also holds comparisons of a stock with its industry and with a basket of US peers (27 US tickers), the night session of TAIFEX index futures, which ends at 05:00, and the mined formulas below. Models that take raw values use only \emph{ratios}, that is, values already comparable across stocks such as returns or net buying over volume, standardized on the training rows. A missing value becomes the middle rank or the training median, and boosted trees handle it natively. Approaches train on all 100 stocks unless stated otherwise.
 
 \blocksub{Factor mining}\label{p:mine}
-Besides the hand-built inputs we let programs search for formulas over 40 raw data fields. A search over thousands of formulas always finds some that only look good, so we searched on 2020--22, screened on 2023, and judge the result on 2024 to October 2026 only.
+Besides the hand-built inputs we let programs search for formulas over 40 raw data fields. Such a search always finds formulas that only look good, so we searched on 2020--22, screened on 2023 and judge on 2024 onward.
 
-\emph{Example.} Do stocks that keep opening high against their peers give the gain back during the day? Formula \texttt{F0228} ranks each day's overnight gap $o_t/c_{t-1}-1$ across the stocks and takes the negative of a weighted mean of the last 20 ranks, with weights that rise from 1 for the oldest day to 20 for the newest. It passed with $t=6.7$ in the search years and $t=3.8$ in 2023.
+\emph{Example.} Do stocks that keep opening high against their peers give the gain back during the day? Formula \texttt{F0228} ranks each day's overnight gap $o_t/c_{t-1}-1$ across the stocks and takes minus a weighted mean of the last 20 ranks, with weights rising from 1 (oldest) to 20 (newest). It passed with $t=6.7$ in the search years and $3.8$ in 2023.
 
-\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.22}
 \caption{Where the candidate formulas came from and how many passed.}\label{tab:mine}
 \begin{tabularx}{\linewidth}{@{}l X r@{}}\toprule
 Source & Search & Kept\\\midrule
@@ -64,7 +79,7 @@ S_t=\underbrace{(2p_t-1)\,m_t}_{\text{market bet}}+\underbrace{\textstyle\frac1{
 \end{equation}
 The market move $m_t$ is large (sd 76 bps) and close to unpredictable before 09:00, while the order of the stocks against each other is weakly but steadily predictable. The seven approaches (Table~\ref{tab:app}) form two groups by how they set the count of 1s, and this turns out to matter more than the learner.
 
-\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.22}
 \caption{The seven approaches. \emph{Once}: one fit on the days before each phase. \emph{Daily}: refitted every morning.}\label{tab:app}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l l l l l X@{}}\toprule
@@ -83,7 +98,13 @@ These three forecast only how a stock will do \emph{against the market} and leav
 
 \emph{Target.} The \emph{market-adjusted return} is $r^{\text{res}}_{i,t}=r_{i,t}-\beta_{i,t}\,\bar r_t$, where $\bar r_t$ is the average return of the 100 stocks and $\beta_{i,t}$ is the stock's slope on it over the 250 days before $t$. We clip it at its 0.5\% and 99.5\% quantiles.
 
-\emph{The fixed rule.} Sort the 50 stocks from the highest forecast to the lowest and give 1s from the top until the 1s hold half of the day's total beta (betas clipped to 0.2 and 3). Then keep the count between 18 and 34. The 1s and the 0s now react about equally to the market, so the rule is \emph{beta-neutral} and takes no view on it. A plain 25/25 split would not be neutral, because our models mark high-beta stocks 0 more often and such stocks move more.
+\emph{The fixed rule} turns the forecasts of a day into answers in three steps.
+\begin{enumerate}
+\item Sort the 50 stocks from the highest forecast to the lowest.
+\item Give 1s from the top until the 1s hold half of the day's total beta (betas clipped to 0.2 and 3).
+\item Keep the count of 1s between 18 and 34.
+\end{enumerate}
+The 1s and the 0s now react about equally to the market, so the rule is \emph{beta-neutral} and takes no view on it. A plain 25/25 split would not be neutral, because our models more often give a 0 to high-beta stocks.
 
 \textbf{A. Ridge on daily ranks.} This is the linear baseline. It fits the 49 daily ranks by least squares with an L2 penalty of $\alpha=3000$ \cite{hoerl1970}. Because ranks go in and a market-adjusted return comes out, each weight reads as ``stocks ranked high on this input beat the others today''.
 
@@ -94,14 +115,13 @@ These three forecast only how a stock will do \emph{against the market} and leav
 \label{p:variants}We also tried other targets and settings for all three, XGBoost \cite{chen2016} and CatBoost \cite{prokhorenkova2018} in place of LightGBM, an attention network in place of the MLP, and a \emph{soft-score loss} for the networks, which is a differentiable version of the contest score. None was significantly better in the backtest, so we kept the plain versions.
 
 \blocksub{Answer by the sign of the forecast (D--G)}
-These four approaches forecast a stock's own return or its direction and answer 1 when the forecast is positive. We call this the \emph{sign rule}. The count of 1s is then whatever the model thinks of the market, and it ranged from 0 to 50 a day.
+These four approaches forecast a stock's own return or its direction and answer 1 when the forecast is positive. We call this the \emph{sign rule}. The count of 1s is then whatever the model thinks of the market, from 0 to 50 a day.
 
-\textbf{D. A committee of small linear models.} The 25 inputs are split into three groups (8 global, 9 institutional, 8 price), and each group gets two models from scikit-learn \cite{pedregosa2011}. A linear SVM \cite{fan2008} with cost parameter 0.5 learns the direction of $r$. A wrong answer costs $|r|$ in the score, so its rows are weighted by $|r|$ and flat days are dropped, and its margin becomes a probability by Platt scaling \cite{platt1999} on the last 20\% of the training days. A Bayesian ridge \cite{mackay1992} forecasts $r$ itself, and its predictive mean and sd give the probability $p=\Phi(\hat r/\hat\sigma)$. Each probability becomes a signed confidence $2p-1$, divided by its sd on the training rows so that no model shouts louder than another. The two are averaged within the group and the three groups vote. We trained this in three ways: \textbf{D1} per stock ($50\times3\times2=300$ models of about 1,500 rows each), \textbf{D2} pooled over the 50 stocks (6 models) and \textbf{D3} pooled with the groups merged (2 models). Validation chose the vote, which is the most confident group for D1, the majority for D2 and the mean for D3.
+\textbf{D. A committee of small linear models.} The 25 inputs are split into three groups (8 global, 9 institutional, 8 price), and each group gets two models from scikit-learn \cite{pedregosa2011}. A linear SVM \cite{fan2008} with cost parameter 0.5 learns the direction of $r$. A wrong answer costs $|r|$ in the score, so its rows are weighted by $|r|$ and flat days are dropped, and its margin becomes a probability by Platt scaling on the last 20\% of the training days. A Bayesian ridge forecasts $r$ itself, and its predictive mean and sd give the probability $p=\Phi(\hat r/\hat\sigma)$. Each probability becomes a signed confidence $2p-1$, divided by its sd on the training rows so that no model shouts louder than another. The two are averaged within the group and the three groups vote. We trained this in three ways: \textbf{D1} per stock (300 models of about 1,500 rows each), \textbf{D2} pooled over the 50 stocks (6 models) and \textbf{D3} pooled with the groups merged (2 models). Validation chose the vote: the most confident group (D1), the majority (D2) and the mean (D3).
 
-\textbf{E. A ridge that is refitted every morning.} One linear model for the 50 stocks forecasts the raw return from 70 inputs, clipped at $\pm10$ sd. What makes it special is its short memory. Every morning it is refitted with weight $(1+d/90)^{-2}$ on a row that is $d$ calendar days old, so a row from 90 days ago counts a quarter of yesterday's. Its intercept $a$ is not penalized and acts as a slow view of the market: after weeks of falls it turns negative and most answers become 0. The loss is the weighted mean squared error plus $\lambda\big(\rho\sum_{j\in R}\beta_j^2+\sum_{j\notin R}\beta_j^2\big)$, where $R$ holds the 20 inputs on recent moves. Among 180 settings validation chose $\lambda=2$, $\rho=0.01$ and to include the 7 night-session inputs.
+\textbf{E. A ridge that is refitted every morning.} One linear model for the 50 stocks forecasts the raw return from 70 inputs, clipped at $\pm10$ sd. What makes it special is its short memory. Every morning it is refitted with weight $(1+d/90)^{-2}$ on a row that is $d$ calendar days old, so a row from 90 days ago counts a quarter of yesterday's. Its intercept $a$ is not penalized and acts as a slow view of the market. After weeks of falls it turns negative and most answers become 0. The loss is the weighted mean squared error plus $\lambda\big(\rho\sum_{j\in R}\beta_j^2+\sum_{j\notin R}\beta_j^2\big)$, where $R$ holds the 20 inputs on recent moves. Of 180 settings validation chose $\lambda=2$ and $\rho=0.01$ with the 7 night-session inputs.
 
-\textbf{F. Two-layer ensemble.} Here the view of the market is a separate, readable model. The \emph{market layer} is a ridge ($\alpha=100$, no intercept) on 35 market-wide inputs that forecasts the market move $\hat m$. The \emph{stock layer} forecasts $(r-m)/\sigma$ from 41 daily ranks, where $\sigma$ is the stock's own 20-day intraday sd. It averages histogram gradient boosting (720 trees of 4 leaves, learning rate 0.05, at least 10,000 rows per leaf, 3 seeds), extremely randomized trees \cite{geurts2006} (200 trees, at least 2,000 rows per leaf) and an MLP (64--32). Its forecast is scaled back by $\sigma$ and centred within the day to give $\hat s$, and the answer is 1 if $\hat m+\hat s>0$.
+\textbf{F. Two-layer ensemble.} Here the view of the market is a separate, readable model. The \emph{market layer} is a ridge ($\alpha=100$, no intercept) on 35 market-wide inputs that forecasts the market move $\hat m$. The \emph{stock layer} forecasts $(r-m)/\sigma$ from 41 daily ranks, where $\sigma$ is the stock's own 20-day intraday sd. It averages histogram gradient boosting (720 trees of 4 leaves, learning rate 0.05, at least 10,000 rows per leaf, 3 seeds), extremely randomized trees (200 trees, at least 2,000 rows per leaf) and an MLP (64--32). Its forecast is scaled back by $\sigma$ and centred within the day to give $\hat s$, and the answer is 1 if $\hat m+\hat s>0$.
 
-\textbf{G. Bagged neural network.} Ten MLPs (64--32, ReLU) each train on a random 70\% of the training days \cite{breiman1996}, and their forecasts are averaged. They forecast $r/\sigma$ from 31 ranks and 23 market-wide inputs, with inputs and target clipped at their 1\% and 99\% training quantiles. Training uses Adam at $10^{-3}$ for 12 epochs with batches of 1,024 and an L2 penalty of 30.
+\textbf{G. Bagged neural network.} Ten MLPs (64--32, ReLU) each train on a random 70\% of the training days and are averaged. They forecast $r/\sigma$ from 31 ranks and 23 market-wide inputs, clipped like the target at the 1\% and 99\% training quantiles. Training uses Adam ($10^{-3}$, 12 epochs, batches of 1,024, L2 penalty 30).
 
-F and G are the closest relatives of B and C. They use similar learners on ranks of the same stocks with the opposite way of setting the count of 1s, so the pairs separate the effect of the learner from that of the rule.

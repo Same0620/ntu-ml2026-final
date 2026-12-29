@@ -70,27 +70,21 @@ def roles_table():
     s2 = st[st["date"].between(*STAGE2)].reset_index(drop=True)
     gate = daily(s2, "gated_up_cap", day, gate=STAGE2[0])
     assert abs(d0.mean() - g.loc["default", "bps"]) < 1e-6
-    left.append(("Fixed rule + market gate", dict(bps=d1.mean(), worst=d1.min()), dict(diff=(d1 - d0).mean(), t=nw_t(d1 - d0)), gate.mean()))
+    # the market gate is not a row of the table: the report discusses the seven approaches only (its numbers are still printed below)
+    print(f"market gate in the backtest: {d1.mean():.1f} bps/day, worst {d1.min():.0f}, against the fixed rule {(d1 - d0).mean():+.1f} (t {nw_t(d1 - d0):.1f})")
     print(f"market gate in the test: {gate.sum() / 100:.2f}% = {gate.mean():.2f} bps/day (default {daily(s2).sum() / 100:.2f}%); it changed {int((gate != daily(s2)).sum())} days")
-    right = [("Fixed rule", "C"), ("D1", "E1"), ("D2", "E2"), ("E*", "F rebuild"), ("F", "G"), ("G", "D2")]
-    L = [r"\begin{tabular}{@{}l rrrr@{\hspace{14pt}}l rr rr@{}}\toprule",
-         r"& \multicolumn{3}{c}{Backtest 2023 to Oct 2026} & Test & Count of 1s & \multicolumn{2}{c}{B ranks} & \multicolumn{2}{c}{That model alone}\\",
-         r"\cmidrule(lr){2-4}\cmidrule(lr){7-8}\cmidrule(l){9-10}",
-         r"B ranks, who cuts & score & worst & vs fixed ($t$) & total & taken from & val. & test & val. & test\\\midrule"]
-    for i in range(max(len(left), len(right))):
-        c = []
-        if i < len(left):
-            lab, a, d, b = left[i]
-            c += [lab, num(a["bps"], 1), num(a["worst"], 0), "--" if d is None else f"{num(d['diff'], 1, True)} ({num(d['t'], 1)})", num(tot(b), 2)]
-        else:
-            c += [""] * 5
-        if i < len(right):
-            lab, k = right[i]
-            r = ro.loc[k]
-            c += [lab, num(r["val"], 2), num(r["test"], 2)] + (["--", "--"] if k == "C" else [num(r["own_val"], 2), num(r["own_test"], 2)])
-        else:
-            c += [""] * 5
-        L.append(" & ".join(c) + r" \\")
+    right = [("B itself (fixed rule)", "C"), ("D1", "E1"), ("D2", "E2"), ("E*", "F rebuild"), ("F", "G"), ("G", "D2")]
+    for lab, a, d, b in left:                                           # other ways to set the count: on record here, not in the report
+        vs = "--" if d is None else f"{d['diff']:+.1f} (t {d['t']:.1f})"
+        print(f"  not in the table, {lab}: backtest {a['bps']:.1f}, worst {a['worst']:.0f}, vs fixed {vs}, test total {tot(b):.2f}")
+    L = [r"\begin{tabular}{@{}l c rr rr@{}}\toprule",
+         r"Count of 1s & 1s a day & \multicolumn{2}{c}{B ranks} & \multicolumn{2}{c}{Approach alone}\\",
+         r"\cmidrule(lr){3-4}\cmidrule(l){5-6}",
+         r"taken from & val. / test & val. & test & val. & test\\\midrule"]
+    for lab, k in right:
+        r = ro.loc[k]
+        n = f"{M.loc[(k, 'val'), 'n_up']:.0f} / {M.loc[(k, 'test'), 'n_up']:.0f}"
+        L.append(" & ".join([lab, n, num(r["val"], 2), num(r["test"], 2)] + (["--", "--"] if k == "C" else [num(r["own_val"], 2), num(r["own_test"], 2)])) + r" \\")
     L.append(r"\bottomrule\end{tabular}")
     (OUT / "table_roles.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

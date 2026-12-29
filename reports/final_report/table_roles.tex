@@ -1,11 +1,11 @@
-\begin{tabular}{@{}l rrrr@{\hspace{14pt}}l rr rr@{}}\toprule
-& \multicolumn{3}{c}{Backtest 2023 to Oct 2026} & Test & Count of 1s & \multicolumn{2}{c}{B ranks} & \multicolumn{2}{c}{That model alone}\\
-\cmidrule(lr){2-4}\cmidrule(lr){7-8}\cmidrule(l){9-10}
-B ranks, who cuts & score & worst & vs fixed ($t$) & total & taken from & val. & test & val. & test\\\midrule
-Fixed rule & $12.9$ & $-101$ & -- & $6.13$ & Fixed rule & $9.27$ & $6.13$ & -- & -- \\
-25 ones every day & $12.6$ & $-147$ & $-0.3$ ($-0.4$) & $7.23$ & D1 & $10.54$ & $6.47$ & $9.07$ & $1.62$ \\
-Ridge predicts the best cut & $12.8$ & $-147$ & $-0.1$ ($-0.1$) & $6.70$ & D2 & $2.21$ & $15.10$ & $0.26$ & $16.03$ \\
-Market forecast $\hat m$, 1 if $\beta\hat m+s>0$ & $11.2$ & $-243$ & $-1.6$ ($-1.1$) & $-2.49$ & E* & $-2.32$ & $12.31$ & $0.51$ & $14.50$ \\
-As many 1s as E* gives & $7.8$ & $-384$ & $-5.1$ ($-3.1$) & $12.31$ & F & $7.75$ & $8.41$ & $13.22$ & $6.40$ \\
-Fixed rule + market gate & $13.6$ & $-270$ & $+0.7$ ($0.8$) & $-0.38$ & G & $-3.29$ & $10.37$ & $-1.68$ & $12.49$ \\
+\begin{tabular}{@{}l c rr rr@{}}\toprule
+Count of 1s & 1s a day & \multicolumn{2}{c}{B ranks} & \multicolumn{2}{c}{Approach alone}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+taken from & val. / test & val. & test & val. & test\\\midrule
+B itself (fixed rule) & 27 / 29 & $9.27$ & $6.13$ & -- & -- \\
+D1 & 20 / 24 & $10.54$ & $6.47$ & $9.07$ & $1.62$ \\
+D2 & 1 / 3 & $2.21$ & $15.10$ & $0.26$ & $16.03$ \\
+E* & 23 / 13 & $-2.32$ & $12.31$ & $0.51$ & $14.50$ \\
+F & 27 / 20 & $7.75$ & $8.41$ & $13.22$ & $6.40$ \\
+G & 19 / 10 & $-3.29$ & $10.37$ & $-1.68$ & $12.49$ \\
 \bottomrule\end{tabular}

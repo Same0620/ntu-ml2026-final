@@ -27,14 +27,24 @@ def old(f):
     return pd.read_pickle(paths.BACKTESTS / f"{f}.pkl")
 
 
-def want(label, value, nd=1, sign=False, ctx=None):
+# Paragraphs that left the report on 2026-12-30: black swans left out of training ({p:drop}) and the 49 further ideas ({p:ideas}).
+NOT_IN_REPORT = ("{p:drop", "{p:ideas")
+
+
+def want(label, value, nd=1, sign=False, ctx=None, opt=False):
     """The value, rounded, must appear in the text (ctx: only in the line that contains ctx, or for a paragraph label {p:..} in that paragraph)."""
     global bad
+    if ctx is not None and ctx.startswith(NOT_IN_REPORT):               # still computed, so the numbers stay on record in the log
+        print(f"--  {label:58s} {value:+.3f}   (paragraph not in the report)")
+        return
     t = f"{value:+.{nd}f}" if sign else f"{value:.{nd}f}"
     t = t.replace("-0.0", "0.0") if float(t) == 0 else t
     sep = "\n\n" if ctx is not None and ctx.startswith("{p:") else "\n"   # a paragraph label covers the paragraph and the list that follows it
     hay = ALL if ctx is None else " ".join(x for x in ALL.split(sep) if ctx in x)
     ok = re.search(rf"(?<![\d.]){re.escape(t)}(?![\d])", hay) is not None
+    if opt and not ok:                                                  # a number the text no longer quotes (opt=True): kept on record only
+        print(f"--  {label:58s} {value:+.3f}   (not quoted in the report)")
+        return
     bad += not ok
     print(f"{'ok ' if ok else 'BAD'} {label:58s} {value:+.3f} -> {t}")
 
@@ -84,11 +94,11 @@ for n, d, base in VAR:
     assert nw_t(x) < 1.96, n
 _d = daily(old("both_report/lgbm_plus_report_bag"))
 pair("mined formulas added to LightGBM", _d.reindex(C.index).dropna(), C, ctx="{p:mineres}")
-pair("C - MLP soft", C, daily(g("mlp_soft")), ctx="not settled", sign=False)
-pair("lgbm_raw, sign rule - C", daily(g("lgbm_raw"), "sign"), C)
+_x = (C - daily(g("mlp_soft"))).dropna(); want("C - MLP soft", _x.mean(), ctx="not settled", opt=True); want("C - MLP soft (t)", nw_t(_x), ctx="not settled", opt=True)
+_x = (daily(g("lgbm_raw"), "sign") - C).dropna(); want("lgbm_raw, sign rule - C", _x.mean(), sign=True, opt=True); want("lgbm_raw, sign rule - C (t)", nw_t(_x), opt=True)
 DROP = [(daily(g(f"{n}_drop4")) - base).dropna() for n, base in (("ridge_res", A), ("lgbm_bag", C), ("mlp_mse", MSE))]   # black swans left out of training
 _sw = day["m"].loc[swan_days(day["m"], 4)]                         # Section 0: the black swans and the market of each phase
-c = "A black swan is a"
+c = "{p:days}"                                                  # the block of Section 0 that defines the kinds of days
 want("number of black swans", len(_sw), 0, ctx=c); want("crashes", (_sw < 0).sum(), 0, ctx=c); want("jumps", (_sw > 0).sum(), 0, ctx=c)
 for _lab, (_a, _b), _n in (("validation", STAGE1, (1, 2)), ("test", STAGE2, (3, 0))):
     _x = _sw.loc[_a:_b]
@@ -122,7 +132,14 @@ for lab, st in (("stage 1", STAGE1), ("stage 2", STAGE2)):
 for n in ("ridge", "lgbm", "mlp"):
     K = pd.read_csv(HERE / f"tables/curve_{n}.csv").set_index("share")["diff"]
     for s_ in (.25, .125):
-        want(f"learning curve {n} {s_}", -K[s_], ctx="{p:cost}")
+        want(f"learning curve {n} {s_}", -K[s_], ctx="{p:scale}")
+_K = {n: pd.read_csv(HERE / f"tables/curve_{n}.csv").set_index("share") for n in ("ridge", "lgbm")}
+print("    learning curve, columns:", list(_K["ridge"].columns))
+import json as _json                                                # training on more stocks (scripts/breadth_test.py, LightGBM, 2022-01..2023-12)
+for _f, _lab in (("result.json", "100 instead of 50 stocks"), ("result_wide.json", "600 instead of 100 stocks")):
+    _r = _json.load(open(paths.ROOT / "outputs/experiments/breadth" / _f))
+    assert _r["method"] == "lgbm_res_bag" and _r["months"] == "2022-01..2023-12", _r
+    want(_lab, _r["bps_diff"], sign=True, ctx="{p:scale}"); want(_lab + " (t)", abs(_r["bps_diff_t"]), ctx="{p:scale}")
 
 # ---- the eight approaches side by side (amendment 7), from tables/team_*.csv ----
 T = HERE / "tables"
@@ -141,17 +158,17 @@ x = tst["E1"] - tst["C"]; want("E1 - C, test", abs(x.mean()), ctx=c); want("its 
 _t = {k: abs(nw_t((tst[k] - tst["C daily" if k == "F" else "C"]).dropna())) for k in ("A", "D", "D2", "G", "E1", "E2", "E3", "F", "F rebuild", "all 0s")}
 assert sorted(k for k, v_ in _t.items() if v_ > 1.9) == ["E1", "F"] and max(v_ for k, v_ in _t.items() if k not in ("E1", "F")) < 1.6, _t   # "only two stand out"
 want("largest |t| against C, validation", max(abs(nw_t((val[k] - val["C"]).dropna())) for k in ("A", "B", "D", "D2", "G", "E1", "E2", "E3", "F rebuild", "all 0s")), ctx=c)
-want("all 0s accuracy val", tm("all 0s", "val", "acc"), ctx=c); want("all 0s accuracy test", tm("all 0s", "test", "acc"), ctx=c)
+want("all 0s accuracy val", tm("all 0s", "val", "acc"), ctx=c, opt=True); want("all 0s accuracy test", tm("all 0s", "test", "acc"), ctx=c)
 assert tm("all 0s", "test", "acc") > max(tm(k, "test", "acc") for k in OURS + SIGN)
 want("F test", tm("F", "test", "total_pct"), ctx=c); want("H test", tm("D2", "test", "total_pct"), ctx=c); want("all 0s test", tm("all 0s", "test", "total_pct"), ctx=c)
 c = "{p:swing}"
 for lab, ks, ph in (("A-D", OURS, None), ("E-H val", SIGN, "val"), ("E-H test", SIGN, "test")):
     v = [tm(k, p_, "sd") for k in ks for p_ in (("val", "test") if ph is None else (ph,))]
-    want(f"sd {lab} lowest", min(v), 0, ctx=c); want(f"sd {lab} highest", max(v), 0, ctx=c)
+    want(f"sd {lab} lowest", min(v), 0, ctx=c, opt=ph is not None); want(f"sd {lab} highest", max(v), 0, ctx=c)
 want("sd all 0s val", tm("all 0s", "val", "sd"), 0); want("sd all 0s test", tm("all 0s", "test", "sd"), 0)
 for lab, ks in (("A-D", OURS), ("E-H", ("E1", "E2", "E3", "F rebuild", "G", "D2", "F"))):
     v = [-tm(k, p_, "worst") for k in ks for p_ in ("val", "test") if not pd.isna(tm(k, p_, "worst"))]
-    want(f"worst day {lab}, mildest", min(v), 0, ctx=c); want(f"worst day {lab}, hardest", max(v), 0, ctx=c)
+    want(f"worst day {lab}, mildest", min(v), 0, ctx=c, opt=lab == "E-H"); want(f"worst day {lab}, hardest", max(v), 0, ctx=c, opt=lab == "E-H")
 for k in ("E1", "F", "G", "D2"):
     for p_ in ("val", "test"):
         want(f"mean/sd {k} {p_} (criteria table)", tm(k, p_, "ratio"), 2, ctx={"E1": "300 models, once", "F": "0.24 s, 29 times", "G": "41 s, 29 times", "D2": "16 s, 29 times"}[k])
@@ -176,7 +193,7 @@ for k in ("G", "D", "E1", "C", "A"):
 SI = pd.read_csv(T / "stages_ideas.csv")
 for st, ks in (("stage2", [key[k] for k in OURS]), ("stage1", [key[k] for k in OURS])):
     v = SI[(SI.stage == st) & SI.model.isin(list(ks))]["picking"]
-    want(f"picking per day {st} low", v.min(), 0, ctx=c); want("high", v.max(), 0, ctx=c)
+    want(f"picking per day {st} low", v.min(), 0, ctx=c, opt=True); want("high", v.max(), 0, ctx=c, opt=True)
 c = "{p:swan"                                                      # without the brace: also the paragraph that continues it, {p:swan2}
 sw = [d for d in swan_days(day["m"], 4) if STAGE2[0] <= str(d.date()) <= STAGE2[1]]
 for d in sw:
@@ -189,6 +206,10 @@ v = [tm(k, "val", "swan_pct") for k in OURS]; want("A-D val swans low", min(v), 
 v = [-tm(k, "val", "swan_pct") for k in ("all 0s", "E2", "D2", "F rebuild")]; want("sign-rule models, val swans, smallest loss", min(v), ctx=c); want("largest", max(v), ctx=c)
 for k in ("F", "all 0s", "D", "C"):
     want(f"{k} calm test", tm(k, "test", "calm_pct"), ctx=c)
+want("D2 (report G) calm test", tm("D2", "test", "calm_pct"), ctx=c)
+assert max(tm("D2", "test", "calm_pct"), tm("G", "test", "calm_pct")) < min(tm("C", "test", "calm_pct"), tm("D", "test", "calm_pct"))   # G and F behind B and C on calm days
+for k in ("F", "E2", "D2", "G", "all 0s"):                         # "about half of the test total, or more"
+    assert tm(k, "test", "swan_pct") / tm(k, "test", "total_pct") > .45, k
 RE = pd.read_pickle(CACHE / "mix/recency.pkl")
 rs = (1e4 * (2 * (RE["s"] > 0) - 1) * RE["r"]).groupby(RE["date"]).mean().loc["2023":"2026-10"]
 rm = (1e4 * RE.groupby("date")["r"].mean() * (2 * (RE["s"] > 0).groupby(RE["date"]).mean() - 1)).loc["2023":"2026-10"]
@@ -212,31 +233,31 @@ both = (RO["val"] + RO["test"]).loc[["G", "D2", "E1", "E2", "F rebuild"]]
 want("fixed rule, both phases", RO.loc["C", "val"] + RO.loc["C", "test"], ctx=c); want("borrowed counts, lowest", both.min(), ctx=c); want("highest", both.max(), ctx=c)
 assert both.idxmin() == "D2" and both.idxmax() == "E2"
 RP = pd.read_csv(T / "rules_pairs.csv").set_index("test")
-want("market gate, full backtest", RP.loc["gated_up_cap - beta_neutral_cap", "diff"], ctx=c); want("its t", RP.loc["gated_up_cap - beta_neutral_cap", "nw_t"], ctx=c)
+want("market gate, full backtest", RP.loc["gated_up_cap - beta_neutral_cap", "diff"], ctx=c, opt=True); want("its t", RP.loc["gated_up_cap - beta_neutral_cap", "nw_t"], ctx=c, opt=True)
 s2 = S0[S0["date"].between(*STAGE2)].reset_index(drop=True)
-want("market gate, test total", daily(s2, "gated_up_cap", day, gate=STAGE2[0]).sum() / 100, 2, ctx=c); want("fixed rule, test total", daily(s2).sum() / 100, 2, sign=True, ctx=c)
+want("market gate, test total", daily(s2, "gated_up_cap", day, gate=STAGE2[0]).sum() / 100, 2, ctx=c, opt=True); want("fixed rule, test total", daily(s2).sum() / 100, 2, sign=True, ctx=c, opt=True)
 c = "{p:stock}"
 ST = pd.read_csv(T / "team_stock.csv", header=[0, 1], index_col=0).xs("acc", axis=1, level=1)
 models = ["A", "C", "D", "D2", "E1", "E2", "E3", "F rebuild", "G"]
-want("lowest accuracy of a stock", ST[models].min().min(), 0, ctx=c); want("highest", ST[models + ["all 0s"]].max().max(), 0, ctx=c)
-want("noise sd, 113 days", 50 / np.sqrt(113), ctx=c); want("sd across stocks, lowest", ST[models].std().min(), ctx=c); want("highest", ST[models].std().max(), ctx=c)
+want("lowest accuracy of a stock", ST[models].min().min(), 0, ctx=c, opt=True); want("highest", ST[models + ["all 0s"]].max().max(), 0, ctx=c, opt=True)
+want("noise sd, 113 days", 50 / np.sqrt(113), ctx=c); want("sd across stocks, lowest", ST[models].std().min(), ctx=c, opt=True); want("highest", ST[models].std().max(), ctx=c, opt=True)
 best = ST[models].idxmax(axis=1).value_counts()
-want("E2 best for", best["E2"], 0, ctx=c); want("E1", best["E1"], 0, ctx=c); want("F*", best["F rebuild"], 0, ctx=c); want("C", best["C"], 0, ctx=c)
+want("E2 best for", best["E2"], 0, ctx=c, opt=True); want("E1", best["E1"], 0, ctx=c, opt=True); want("F*", best["F rebuild"], 0, ctx=c, opt=True); want("C", best["C"], 0, ctx=c, opt=True)
 from scipy.stats import spearmanr
-want("E2 vs all 0s", spearmanr(ST["E2"], ST["all 0s"])[0], 2, ctx=c)
+want("E2 vs all 0s", spearmanr(ST["E2"], ST["all 0s"])[0], 2, ctx=c, opt=True)
 LS = pd.read_csv(T / "team_stock_long.csv", header=[0, 1], index_col=0)
 want("noise sd, 1,083 days", 50 / np.sqrt(1083), ctx=c)
-want("C lowest", LS[("C", "acc")].min(), ctx=c); want("C highest", LS[("C", "acc")].max(), ctx=c); want("C sd", LS[("C", "acc")].std(), ctx=c)
+want("C lowest", LS[("C", "acc")].min(), ctx=c); want("C highest", LS[("C", "acc")].max(), ctx=c); want("C sd", LS[("C", "acc")].std(), ctx=c, opt=True)
 assert str(LS[("C", "acc")].idxmin()) == "2412" and str(LS[("C", "acc")].idxmax()) == "3008"
 want("C accuracy, halves", spearmanr(LS[("C", "acc1")], LS[("C", "acc2")])[0], 2, True, ctx=c)
 top = LS[("C", "score")].sort_values()
 assert [str(i) for i in top.index[-3:]] == ["6669", "3017", "3661"] and str(top.index[0]) == "2330"
 for v_ in top.iloc[-3:]:
-    want("C best stocks", v_, ctx=c)
-want("C on TSMC", top.iloc[0], ctx=c)
+    want("C best stocks", v_, ctx=c, opt=True)
+want("C on TSMC", top.iloc[0], ctx=c, opt=True)
 EW = pd.read_csv(T / "team_e_wf.csv", index_col=0, parse_dates=True)
-pair("E1 - E2", EW["E1"], EW["E2"], ctx=c, sign=False); want("E1 - E3", (EW["E1"] - EW["E3"]).mean(), ctx=c)
-want("E1 higher than E2 on", ((LS[("E1", "score")] - LS[("E2", "score")]) > 0).sum(), 0, ctx=c)
+pair("E1 - E2", EW["E1"], EW["E2"], ctx=c, sign=False); want("E1 - E3", (EW["E1"] - EW["E3"]).mean(), ctx=c, opt=True)
+want("E1 higher than E2 on", ((LS[("E1", "score")] - LS[("E2", "score")]) > 0).sum(), 0, ctx=c, opt=True)
 SP = pd.read_csv(T / "team_stock_splits.csv").set_index(["split", "against"])
 want("written-down test", SP.loc[("2024-01-01", "E2"), "rho"], 2, True, ctx=c); want("its p", SP.loc[("2024-01-01", "E2"), "p_two_sided"], 2, ctx=c)
 want("split mid-2024", SP.loc[("2024-07-01", "E2"), "rho"], 2, True, ctx=c); want("split 2025", SP.loc[("2025-01-01", "E2"), "rho"], 2, True, ctx=c)
@@ -257,6 +278,55 @@ v1 = [se(k, "val", 84) for k in OURS + ("E1", "F", "G", "D2")]; v2 = [se(k, "tes
 print("   standard error of a total: validation", round(min(v1), 1), "to", round(max(v1), 1), "| test", round(min(v2), 1), "to", round(max(v2), 1))
 want("perfect, val", tm("perfect", "val", "total_pct"), 2, ctx="Perfect foresight"); want("perfect, test", tm("perfect", "test", "total_pct"), 2, ctx="Perfect foresight")
 want("E1 on its 80 days", tm("E1 answered days", "val", "total_pct"), 2, ctx="Perfect foresight")
+
+# ---- extremes explained from the design of the approaches (PLAN.md, 04:10 and 04:20 Dec 30): read-outs of stored values, no refit ----
+c = "{p:split}"
+LV = 100 * pd.read_pickle(CACHE / "mix/recency_level.pkl")           # the intercept of E* each morning, in bps
+lt, lvv = LV.loc[STAGE2[0]:STAGE2[1]], LV.loc[STAGE1[0]:STAGE1[1]]
+assert len(lt) == 29 and (lt < 0).all()
+want("intercept of E*, test mean", lt.mean(), 0, True, ctx=c); want("validation mean", lvv.mean(), 0, True, ctx=c)
+print(f"    intercept of E*: validation mean {lvv.mean():+.1f} bps, below zero on {(lvv < 0).sum()} of {len(lvv)} days, test mean {lt.mean():+.1f} bps")
+want("E* ones a day, test", tm("F rebuild", "test", "n_up"), 0, ctx=c); want("E* ones a day, validation", tm("F rebuild", "val", "n_up"), 0, ctx=c)
+FAM = pd.read_csv(T / "importance_family.csv", index_col=0)
+top3 = ["Recent returns, momentum", "Institutional flows, holdings", "Long-run day/night tendency"]
+assert list(FAM["ridge_share"].sort_values(ascending=False).index[:3]) == top3 and list(FAM["lgbm_share"].sort_values(ascending=False).index[:3]) == top3
+want("three families, share of A's weights", FAM.loc[top3, "ridge_share"].sum(), 0, ctx=c); want("share of B's SHAP values", FAM.loc[top3, "lgbm_share"].sum(), 0, ctx=c)
+IN = pd.read_csv(T / "importance_inputs.csv", index_col=0)
+assert IN["ridge_bps_per_sd"].abs().idxmax() == "xs_trust_net_1" and IN["lgbm_mean_abs_shap_bps"].idxmax() == "trust_net_1"   # the largest single input in both
+want("largest weight of A", IN.loc["xs_trust_net_1", "ridge_bps_per_sd"], sign=True, ctx=c)
+assert all(tm(k, "test", "market_pct") < 0 for k in OURS) and all(tm(k, "test", "market_pct") > 0 for k in ("E1", "E2", "E3", "F rebuild", "G", "D2"))   # only A-C lose on the market
+want("E2 test total", tm("E2", "test", "total_pct"), ctx="{p:acc}")
+assert tm("D", "val", "total_pct") == max(tm(k, "val", "total_pct") for k in OURS + ("E1", "E2", "E3", "F", "G", "D2"))   # C is first in validation
+c = "{p:swing}"
+v = [tm(k, p_, "n_up") for k in OURS for p_ in ("val", "test")]; want("ones a day A-C, both phases, low", min(v), 0, ctx=c); want("high", max(v), 0, ctx=c)
+both_ = pd.concat([val, tst])
+r0 = {k: np.corrcoef(both_[k], both_["all 0s"])[0, 1] for k in ("A", "C", "D", "E1", "E2", "E3", "F rebuild", "G", "D2")}
+want("A-C with all 0s, highest correlation", max(r0[k] for k in OURS), 2, ctx=c); want("D2 with all 0s", r0["E2"], 2, ctx=c)
+assert min(r0[k] for k in ("E1", "E2", "E3", "F rebuild", "G", "D2")) > .5, r0
+want("sd D2 val", tm("E2", "val", "sd"), 0, ctx=c); want("sd D2 test", tm("E2", "test", "sd"), 0, ctx=c)
+want("sd all 0s val", tm("all 0s", "val", "sd"), 0, ctx=c); want("sd all 0s test", tm("all 0s", "test", "sd"), 0, ctx=c)
+want("D2 ones a day, val", tm("E2", "val", "n_up"), 0, ctx=c); want("D2 ones a day, test", tm("E2", "test", "n_up"), 0, ctx=c)
+SID = {str(x) for x in panel()[2]}
+_g = pd.read_csv(CACHE / "team/neural_network.csv", dtype={"id": str}, parse_dates=["date"])
+n_g = _g[_g["id"].isin(SID)].groupby("date")["pred"].sum()
+_e = RE[RE["sid"].astype(str).isin(SID)]
+n_e = (_e["s"] > 0).groupby(_e["date"]).sum()
+same = lambda n: int(((n.loc[STAGE2[0]:STAGE2[1]] <= 5) | (n.loc[STAGE2[0]:STAGE2[1]] >= 45)).sum())      # noqa: E731
+want("test days with nearly equal answers, G", same(n_g), 0, ctx=c); want("E*", same(n_e), 0, ctx=c)
+mb = 1e4 * day["m"]
+for k, lab, n_, ones_, when in (("E2", "D2", None, None, "2026-11-23"), ("F rebuild", "E*", n_e, 0, "2026-12-03"), ("D2", "G", n_g, 3, "2026-12-16")):
+    i = tst[k].idxmin()
+    assert i == pd.Timestamp(when), (lab, i)
+    want(f"worst test day of {lab}, loss", -tst.loc[i, k], 0, ctx=c); want("market move that day", mb[i], 0, ctx=c)
+    assert n_ is None or int(n_[i]) == ones_, (lab, i, n_[i])
+c = "{p:swan"
+want("intercept of E*, morning of the first crash", lt.iloc[0], 0, True, ctx=c)
+aft = lt.loc["2026-11-21":]
+want("after the third crash, highest", aft.max(), 0, True, ctx=c); want("lowest", aft.min(), 0, True, ctx=c)
+want("market-wide inputs in B's SHAP values", FAM.loc["Market-wide inputs", "lgbm_share"], ctx=c); assert FAM.loc["Market-wide inputs", "ridge"] == 0
+want("B with the count of D2, val", RO.loc["E2", "val"], sign=True, ctx="{p:roles}"); want("test", RO.loc["E2", "test"], sign=True, ctx="{p:roles}")
+_rec = pd.read_csv(T / "recency_all.csv").set_index(["window", "rule"]).loc[("2023-Oct 26", "cut_recency")]
+want("B with the count of E*, backtest loss", -_rec["diff"], ctx="{p:roles}"); want("its t", _rec["t"], ctx="{p:roles}")
 
 print("\nplaceholders left:", re.findall(r"@[A-Z]+@", ALL))
 print("numbers not found:", bad)

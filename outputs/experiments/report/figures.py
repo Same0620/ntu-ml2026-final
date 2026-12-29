@@ -11,13 +11,21 @@ from common import HERE, STAGE1, STAGE2, panel, swan_days
 INK, INK2, GRID = "#191919", "#666666", "#e4e4e4"
 COL = {"lgbm_bag": "#257de0", "fridge": "#f47230", "mlp_mse": "#00b894", "ridge_res": "#f2a600"}
 NAME = {"lgbm_bag": "C  LightGBM bag", "fridge": "B  Mined factors", "mlp_mse": "D  Neural net", "ridge_res": "A  Ridge"}
-mpl.rcParams.update({"font.family": "Arial", "font.size": 8, "axes.edgecolor": GRID, "axes.linewidth": .8,
-                     "axes.spines.top": False, "axes.spines.right": False, "axes.labelcolor": INK2, "axes.titlesize": 8.5,
-                     "axes.titlelocation": "left", "axes.titleweight": "bold", "text.color": INK, "xtick.color": INK2,
+# The report is set in Latin Modern, so the figures use Computer Modern (cmr10, and cmb10 for the bold panel titles), which matplotlib ships.
+mpl.rcParams.update({"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm", "axes.formatter.use_mathtext": True,
+                     "font.size": 9, "axes.edgecolor": GRID, "axes.linewidth": .8,
+                     "axes.spines.top": False, "axes.spines.right": False, "axes.labelcolor": INK2, "axes.titlesize": 9.5,
+                     "axes.titlelocation": "left", "axes.titleweight": "normal", "text.color": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": .6,
                      "axes.axisbelow": True, "xtick.major.size": 0, "ytick.major.size": 0, "pdf.fonttype": 42,
                      "legend.frameon": False, "lines.solid_capstyle": "round"})
 T = HERE / "tables"
+TITLE = dict(fontfamily="cmb10")                                    # panel titles in the bold face of the report's captions
+
+
+def num(v, nd=1):
+    """A signed number set as math, so that a minus sign has its proper length."""
+    return f"${v:+.{nd}f}$"
 
 
 def spread(ys, gap):
@@ -191,26 +199,18 @@ def fig_team():
     main = pd.read_csv(T / "team_main.csv").set_index(["approach", "phase"])
     m = panel()[3]["m"]
     sw = swan_days(m, 4)
-    f = plt.figure(figsize=(7.1, 2.05))
-    a = f.add_axes([.03, .12, .185, .74]); b = f.add_axes([.4, .12, .18, .74]); c = f.add_axes([.79, .17, .2, .69])
+    f = plt.figure(figsize=(7.1, 2.35))
+    a = f.add_axes([.03, .1, .17, .74]); b = f.add_axes([.4, .1, .17, .74]); c = f.add_axes([.8, .16, .19, .68])
     names = {"B": "B LightGBM", "E": "E daily ridge"}
-    for ax, (lo, hi), gap, title in ((a, STAGE1, 1.9, "(a) Validation: running total (%)"), (b, STAGE2, 2.3, "(b) Test: running total (%)")):
+    for ax, (lo, hi), gap, title, note in ((a, STAGE1, 2.2, "(a) Validation: running total (%)", "grey bands: 2 jumps, 1 crash"),
+                                           (b, STAGE2, 2.6, "(b) Test: running total (%)", "grey bands: 3 crashes")):
         x = d.loc[lo:hi]
-        top = None
-        for s_ in sw:                                                    # black swans as grey bands, named at the top
+        for s_ in sw:                                                    # black swans as grey bands
             if s_ in x.index:
                 i = x.index.get_loc(s_)
-                ax.axvspan(i - .5, i + .5, color="#dcdcdc", lw=0, zorder=0)
-                if ax is a:
-                    first = top is None                                  # the first label sits left of its band, the later ones right, so they cannot touch
-                    top = i
-                    ax.annotate("crash" if m.loc[s_] < 0 else "jump", (i, 1), (-2 if first else 2, 2), xycoords=("data", "axes fraction"),
-                                textcoords="offset points", ha="right" if first else "left", va="bottom", fontsize=6, color=INK2, annotation_clip=False)
-                else:
-                    top = i if top is None else top
-        if ax is b:
-            ax.annotate("3 crashes", (2, 1), (0, 2), xycoords=("data", "axes fraction"), textcoords="offset points", ha="center", va="bottom", fontsize=6,
-                        color=INK2, annotation_clip=False)
+                ax.axvspan(i - .5, i + .5, color="#d6d6d6", lw=0, zorder=0)
+        ax.annotate(note, (0, 1), (0, 3), xycoords="axes fraction", textcoords="offset points", ha="left", va="bottom", fontsize=7.5, color=INK2,
+                    annotation_clip=False)
         for k in "ACDFG":                                                # the other approaches, unnamed
             z = x[SRC[k]].cumsum() / 100
             ax.plot(range(len(z)), z, color="#b4b4b4", lw=.8, zorder=1)
@@ -225,12 +225,12 @@ def fig_team():
             ax.plot(range(len(z)), z, color=TEAM[k], lw=1.9, zorder=3)
             L.append((names[k].replace("E ", "E* ") if col == "F rebuild" else names[k], z.iloc[-1], TEAM[k]))
         for (lab, v, col), y in zip(L, spread([v for _, v, _ in L], gap)):
-            ax.annotate(f"{lab}  {v:+.1f}", (len(x) - 1, v), (9, y), textcoords=("offset points", "data"), va="center", fontsize=7, color=INK,
+            ax.annotate(f"{lab}  {num(v)}", (len(x) - 1, v), (9, y), textcoords=("offset points", "data"), va="center", fontsize=8, color=INK,
                         annotation_clip=False, arrowprops=dict(arrowstyle="-", color=col, lw=.8, shrinkA=0, shrinkB=0, relpos=(0, .5)))
         ax.axhline(0, color=INK2, lw=.6)
         k = [0, 41, 83] if ax is a else [0, 14, 28]
         ax.set_xticks(k, [x.index[i].strftime("%b %d").replace(" 0", " ") for i in k])
-        ax.set_title(title, pad=11)
+        ax.set_title(title, pad=14, **TITLE)
     rows = [("A", "A"), ("B", "C"), ("C", "D"), ("D1", "E1"), ("D2", "E2"), ("E*", "F rebuild"), ("F", "G"), ("G", "D2"), ("all 0s", "all 0s")]
     PICK, MKT = "#555555", "#f47230"
     for i, (lab, k) in enumerate(rows):
@@ -242,9 +242,9 @@ def fig_team():
     c.set_ylim(len(rows) - .45, -.55)
     c.grid(axis="y", visible=False)
     from matplotlib.patches import Patch
-    c.legend(handles=[Patch(color=PICK, label="stock picking"), Patch(color=MKT, label="market bet")], loc="lower left", bbox_to_anchor=(-.17, .995), ncol=2,
-             fontsize=6.5, handlelength=.9, handletextpad=.4, columnspacing=1, borderaxespad=0, borderpad=0)
-    c.set_title("(c) Test total in two parts", x=-.14, pad=11)
+    c.legend(handles=[Patch(color=PICK, label="stock picking"), Patch(color=MKT, label="market bet")], loc="lower left", bbox_to_anchor=(-.2, .995), ncol=2,
+             fontsize=7.5, handlelength=.9, handletextpad=.4, columnspacing=1, borderaxespad=0, borderpad=0)
+    c.set_title("(c) Test total in two parts", x=-.2, pad=14, **TITLE)
     c.set_xlabel("points", labelpad=1)
     f.savefig(HERE / "figures/team.pdf")
     f.savefig(HERE / "figures/team.png", dpi=170)
@@ -255,25 +255,26 @@ def fig_stocks():
     from scipy.stats import spearmanr
     s = pd.read_csv(T / "team_stock.csv", header=[0, 1], index_col=0).xs("acc", axis=1, level=1)
     L = pd.read_csv(T / "team_stock_long.csv", header=[0, 1], index_col=0)
-    f = plt.figure(figsize=(7.1, 1.85))
-    a = f.add_axes([.04, .13, .24, .72]); b = f.add_axes([.335, .13, .24, .72]); c = f.add_axes([.745, .2, .245, .65])
+    f = plt.figure(figsize=(7.1, 1.95))
+    a = f.add_axes([.065, .16, .23, .68]); b = f.add_axes([.375, .16, .23, .68]); c = f.add_axes([.755, .26, .235, .58])
     NAMES = {"2412": "Chunghwa Telecom", "3008": "Largan"}
-    for ax, y, n, title in ((a, s["C"], 113, "(a) B, 113 scored days: correct (%)"), (b, L[("C", "acc")], 1083, "(b) B, 1,083 backtest days: correct (%)")):
+    for ax, y, n, title in ((a, s["C"], 113, "(a) 113 scored days"), (b, L[("C", "acc")], 1083, "(b) 1,083 backtest days")):
         half = 100 * 1.96 * .5 / np.sqrt(n)
-        ax.axhspan(50 - half, 50 + half, color="#dcdcdc", lw=0, zorder=0)
+        ax.axhspan(50 - half, 50 + half, color="#d6d6d6", lw=0, zorder=0)
         v = y.sort_values()
         ax.plot(range(1, len(v) + 1), v.to_numpy(), "o", ms=3.2, color=TEAM["B"], mec="white", mew=.3, zorder=3)
         ax.axhline(50, color=INK2, lw=.6, zorder=1)
         ax.set_ylim(36, 66); ax.set_xlim(-1, 52)
         ax.set_xticks([]); ax.grid(axis="x", visible=False)
         ax.set_xlabel("the 50 stocks, sorted")
-        ax.set_title(title, x=-.13, fontsize=8)
+        ax.set_ylabel("correct answers of B (%)", labelpad=2)
+        ax.set_title(title, x=-.2, **TITLE)
         if ax is b:
             for i, ha, dx in ((0, "left", 5), (len(v) - 1, "right", -5)):
                 sid = str(v.index[i])
-                ax.annotate(NAMES.get(sid, sid), (i + 1, v.iloc[i]), (dx, 0), textcoords="offset points", fontsize=6.5, va="center", ha=ha)
+                ax.annotate(NAMES.get(sid, sid), (i + 1, v.iloc[i]), (dx, 0), textcoords="offset points", fontsize=7.5, va="center", ha=ha)
         else:
-            ax.text(.5, .04, "grey: what coin flips give", transform=ax.transAxes, fontsize=6.5, ha="center", color=INK2)
+            ax.text(.5, .04, "grey: what coin flips give", transform=ax.transAxes, fontsize=7.5, ha="center", color=INK2)
     g1, g2 = L[("E1", "score1")] - L[("E2", "score1")], L[("E1", "score2")] - L[("E2", "score2")]
     rho, pv = spearmanr(g1, g2)
     x, y = L[("E2", "acc")], L[("E1", "acc")]
@@ -281,9 +282,9 @@ def fig_stocks():
           f"score higher for {((L[('E1', 'score')] - L[('E2', 'score')]) > 0).sum()}; in both halves {((g1 > 0) & (g2 > 0)).sum()}")
     c.axhline(0, color=INK2, lw=.8); c.axvline(0, color=INK2, lw=.8)
     c.plot(g1, g2, "o", ms=3.4, color=TEAM["D"], mec="white", mew=.4)
-    c.set_xlabel("gain in 2022 and 2023"); c.set_ylabel("gain in 2024 to Oct 2026")
-    c.text(.03, .04, f"rank corr. {rho:+.2f}", transform=c.transAxes, fontsize=7, ha="left")
-    c.set_title("(c) Own model minus pooled (bps/day)", x=-.3, fontsize=8)
+    c.set_xlabel("gain in 2022-23 (bps/day)"); c.set_ylabel("gain in 2024-26", labelpad=1)      # plain hyphens: cmr10 has no en dash
+    c.text(.03, .05, f"rank corr. {num(rho, 2)}", transform=c.transAxes, fontsize=8, ha="left", bbox=dict(fc="white", ec="none", pad=1.5))
+    c.set_title("(c) Own model minus pooled", x=-.27, **TITLE)
     f.savefig(HERE / "figures/stocks.pdf")
     f.savefig(HERE / "figures/stocks.png", dpi=170)
 
