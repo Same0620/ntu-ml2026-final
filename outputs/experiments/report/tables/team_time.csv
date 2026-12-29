@@ -1,0 +1,7 @@
+part,seconds,rows
+"G stock layer: boosted trees, 3 seeds",5.606790899997577,145750
+G stock layer: extra trees,18.42084060003981,145750
+G stock layer: MLP,16.528525400091894,145750
+G market layer: ridge,0.001125600072555244,145750
+"H: 10 MLPs, 12 epochs, 70% of days each",15.671880300040357,145750
+G total,40.557282500201836,145750

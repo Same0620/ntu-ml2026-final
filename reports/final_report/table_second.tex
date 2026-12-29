@@ -1,0 +1,17 @@
+\begin{tabular}{@{}l r r@{\hspace{10pt}}l r r@{}}\toprule
+Networks and linear models & alone & with C ($t$) & LightGBM ideas & alone & with C ($t$)\\\midrule
+Chart images, CNN \cite{jiang2023} & 1.5 & $-3.6$ ($-4.2$) & Weighted classifier & 13.0 & $-0.2$ ($-0.6$)\\
+\quad first trained on 2009--2019 charts & 6.7 & $-1.3$ ($-1.6$) & 8 more inputs from after-close data & 12.8 & $+0.2$ ($0.5$)\\
+GRU \cite{cho2014} on 60 days of raw series & 8.5 & $-1.3$ ($-2.0$) & Both of the above & 13.0 & $+0.4$ ($0.8$)\\
+GRU + ranks + attention in one net & 11.3 & $+0.2$ ($0.2$) & Days that resemble today weigh more & 12.3 & $+1.0$ ($1.7$)\\
+Net forced to be symmetric & 10.5 & $-0.6$ ($-1.0$) & Average of 1-year, 2-year and full fits & 12.5 & $+0.4$ ($0.9$)\\
+Loss: mean/sd of daily scores & 9.9 & $-1.0$ ($-1.7$) & Only the 40 most used inputs & 12.1 & $+0.2$ ($0.5$)\\
+MLP first trained on 2009--2019 & 10.1 & $-0.5$ ($-0.8$) & Random split points \cite{geurts2006} & 12.3 & $+0.2$ ($0.6$)\\
+MLP also predicts gap and size of move & 11.1 & $-0.5$ ($-0.9$) & Linear model in every leaf & 11.6 & $-0.8$ ($-2.3$)\\
+Trained for the worst quarter \cite{sagawa2020} & 10.2 & $-0.6$ ($-1.0$) & Kalman-filtered day/night tendency & 11.8 & $-0.4$ ($-1.1$)\\
+Ridge on 8,192 random features \cite{kelly2024,rahimi2007} & 10.7 & $-0.5$ ($-0.8$) & Every row also as its mirror image & 11.3 & $+0.3$ ($0.5$)\\
+Ridge, every stock its own weights & 10.0 & $-0.9$ ($-1.6$) & Trees with 4 leaves & 12.3 & $-0.3$ ($-0.8$)\\
+Weighted classifier: logistic regression & 10.1 & $-0.2$ ($-0.3$) & Trees with 2 leaves (additive) & 10.9 & $-0.6$ ($-1.3$)\\
+\quad same, MLP & 11.6 & $0.0$ ($-0.1$) & Scores of 2009--2019 models as inputs & 12.4 & $-0.3$ ($-0.8$)\\
+\quad same, GRU + ranks + attention & 11.5 & $+0.1$ ($0.2$) & Daily ranks as only stock inputs & 11.2 & $-0.2$ ($-0.3$)\\\bottomrule
+\end{tabular}

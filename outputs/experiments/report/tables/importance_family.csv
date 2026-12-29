@@ -1,0 +1,9 @@
+,ridge,lgbm,inputs,ridge_share,lgbm_share
+"Recent returns, momentum",15.893,17.569,22,29.844,28.217
+"Institutional flows, holdings",11.397,11.519,20,21.401,18.500
+Long-run day/night tendency,7.780,8.225,14,14.609,13.210
+Market-wide inputs,0.000,7.890,22,0.000,12.672
+Volatility and candle shape,4.760,6.752,16,8.938,10.844
+Technical indicators,5.004,4.975,8,9.397,7.990
+Beta and US exposure,6.601,3.436,12,12.395,5.519
+Volume and liquidity,1.819,1.898,6,3.415,3.048
