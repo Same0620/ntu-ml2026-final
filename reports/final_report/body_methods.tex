@@ -83,14 +83,15 @@ The market move $m_t$ is large (sd 76 bps) and close to unpredictable before 09:
 \caption{The seven approaches. \emph{Once}: one fit on the days before each phase. \emph{Daily}: refitted every morning.}\label{tab:app}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l l l l l X@{}}\toprule
-& Learner & Inputs & Target & Fitted & From forecast to 0/1\\\midrule
+& Learner & Inputs & Target & Fitted & To 0/1\\\midrule
 A & ridge & 49 ranks & $r^{\text{res}}$ & once & fixed rule\\
-\textbf{B} & LightGBM, 5 seeds & 120: raw, ranks, market & $r^{\text{res}}$ & once & fixed rule\\
-C & MLP 64--32, 3 seeds & 49 ranks + 22 market & $r^{\text{res}}$ & once & fixed rule\\\midrule
-D & linear SVM + Bayesian ridge & 25 ratios in 3 groups & sign of $r$, and $r$ & once & groups vote, 1 if confidence $>0$\\
+\textbf{B} & LightGBM, 5 seeds & 49 raw, 49 ranks, 22 market & $r^{\text{res}}$ & once & fixed rule\\
+C & MLP 64--32, 3 seeds & 49 ranks, 22 market & $r^{\text{res}}$ & once & fixed rule\\\midrule
+D & linear SVM, Bayesian ridge & 25 ratios in 3 groups & sign of $r$, and $r$ & once & vote of the 3 groups\\
 E & time-weighted ridge & 70 ratios & $r$ & daily & 1 if forecast $>0$\\
-F & ridge + trees and MLP & 35 market, 41 ranks & $m$, and $(r-m)/\sigma$ & daily in the test & 1 if $\hat m+\hat s>0$\\
-G & 10 bagged MLPs 64--32 & 31 ranks + 23 market & $r/\sigma$ & daily in the test & 1 if output $>0$\\\bottomrule
+F & ridge (market layer) & 35 market & $m$ & once in val., daily in test & gives $\hat m$\\
+ & trees, MLP (stock layer) & 41 ranks & $(r-m)/\sigma$ & once in val., daily in test & gives $\hat s$, 1 if $\hat m+\hat s>0$\\
+G & 10 bagged MLPs 64--32 & 31 ranks, 23 market & $r/\sigma$ & once in val., daily in test & 1 if output $>0$\\\bottomrule
 \end{tabularx}\end{table}
 
 \blocksub{Rank the stocks, then cut by a fixed rule (A--C)}\label{sec:rule}
@@ -102,26 +103,31 @@ These three forecast only how a stock will do \emph{against the market} and leav
 \begin{enumerate}
 \item Sort the 50 stocks from the highest forecast to the lowest.
 \item Give 1s from the top until the 1s hold half of the day's total beta (betas clipped to 0.2 and 3).
-\item Keep the count of 1s between 18 and 34.
+\item If that leaves fewer than 18 ones or more than 34, give 1s to the top 18 or the top 34 instead.
 \end{enumerate}
 The 1s and the 0s now react about equally to the market, so the rule is \emph{beta-neutral} and takes no view on it. A plain 25/25 split would not be neutral, because our models more often give a 0 to high-beta stocks.
 
-\textbf{A. Ridge on daily ranks.} This is the linear baseline. It fits the 49 daily ranks by least squares with an L2 penalty of $\alpha=3000$ \cite{hoerl1970}. Because ranks go in and a market-adjusted return comes out, each weight reads as ``stocks ranked high on this input beat the others today''.
+\textbf{A. Ridge on daily ranks.} This is the linear baseline. It regresses the target on the 49 daily ranks by least squares with an L2 penalty of $\alpha=3000$ \cite{hoerl1970}, so it has one weight per input. Because ranks go in and a market-adjusted return comes out, each weight reads as ``stocks ranked high on this input beat the others today''.
 
-\textbf{B. Bagged LightGBM.} Trees can use interactions that a linear model misses, for example between an opening gap and recent buying by funds. We average five LightGBM regressors \cite{ke2017} with different seeds on all 120 inputs. Each has 300 trees of 15 leaves with at least 1,000 rows per leaf, a learning rate of 0.03 and an L2 penalty of 10, and each tree sees 70\% of the rows and 50\% of the columns. The trees are small and the learning rate is low on purpose, because the signal is weak.
+\textbf{B. Bagged LightGBM.} Trees can use interactions that a linear model misses, for example between an opening gap and recent buying by funds. We average five LightGBM regressors \cite{ke2017} with different seeds. Each takes all 120 inputs and has 300 trees of 15 leaves with at least 1,000 rows per leaf and a learning rate of 0.03, and each tree sees 70\% of the rows and 50\% of the columns. Small trees and a low learning rate suit a weak signal.
 
-\textbf{C. Neural network.} An MLP with two hidden layers of 64 and 32 units and dropout 0.2 takes the 49 ranks and the 22 market-wide inputs, standardized and clipped at $\pm5$ sd. It is trained in PyTorch \cite{paszke2019} with AdamW (learning rate $10^{-3}$, weight decay $10^{-4}$, batches of 4,096 rows) and stops when the last 10\% of the training dates have not improved for four epochs, or after 40 epochs. Three seeds are averaged.
+\textbf{C. Neural network.} An MLP with hidden layers of 64 and 32 units and dropout 0.2 takes the 49 ranks and the 22 market-wide inputs, the latter standardized and clipped at $\pm5$ sd. It is trained in PyTorch \cite{paszke2019} on the squared error, with early stopping on the last 10\% of the training dates. Three seeds are averaged.
 
-\label{p:variants}We also tried other targets and settings for all three, XGBoost \cite{chen2016} and CatBoost \cite{prokhorenkova2018} in place of LightGBM, an attention network in place of the MLP, and a \emph{soft-score loss} for the networks, which is a differentiable version of the contest score. None was significantly better in the backtest, so we kept the plain versions.
+\label{p:variants}We also tried other targets, XGBoost \cite{chen2016} and CatBoost \cite{prokhorenkova2018} in place of LightGBM, an attention network in place of the MLP, and a differentiable version of the contest score as the loss. None was significantly better in the backtest.
 
 \blocksub{Answer by the sign of the forecast (D--G)}
 These four approaches forecast a stock's own return or its direction and answer 1 when the forecast is positive. We call this the \emph{sign rule}. The count of 1s is then whatever the model thinks of the market, from 0 to 50 a day.
 
-\textbf{D. A committee of small linear models.} The 25 inputs are split into three groups (8 global, 9 institutional, 8 price), and each group gets two models from scikit-learn \cite{pedregosa2011}. A linear SVM \cite{fan2008} with cost parameter 0.5 learns the direction of $r$. A wrong answer costs $|r|$ in the score, so its rows are weighted by $|r|$ and flat days are dropped, and its margin becomes a probability by Platt scaling on the last 20\% of the training days. A Bayesian ridge forecasts $r$ itself, and its predictive mean and sd give the probability $p=\Phi(\hat r/\hat\sigma)$. Each probability becomes a signed confidence $2p-1$, divided by its sd on the training rows so that no model shouts louder than another. The two are averaged within the group and the three groups vote. We trained this in three ways: \textbf{D1} per stock (300 models of about 1,500 rows each), \textbf{D2} pooled over the 50 stocks (6 models) and \textbf{D3} pooled with the groups merged (2 models). Validation chose the vote: the most confident group (D1), the majority (D2) and the mean (D3).
+\textbf{D. A committee of small linear models.} D takes 25 inputs in three groups (8 on market indices, 9 on institutional flows, 8 on the stock's price). Each group gets two models from scikit-learn \cite{pedregosa2011}, and each ends in a probability $p$ that the stock rises. A linear SVM \cite{fan2008} learns the direction of $r$, with rows weighted by $|r|$ because a wrong answer costs $|r|$ in the score, and its margin becomes $p$ by Platt scaling on the last 20\% of the training days. A Bayesian ridge forecasts $r$ itself, and its predictive mean and sd give $p=\Phi(\hat r/\hat\sigma)$. Each $p$ becomes a signed confidence $2p-1$, divided by its sd on the training rows so that no model shouts louder than another, and the two of a group are averaged into the group confidence $c_g$. We trained three versions, with rules chosen by validation.
+\begin{itemize}
+\item \textbf{D1}: per stock, $50\times3\times2=300$ models of about 1,500 rows. Answer 1 if the $c_g$ farthest from zero is positive.
+\item \textbf{D2}: the 50 stocks pooled, 6 models. Answer 1 if at least two of the three $c_g$ are positive.
+\item \textbf{D3}: the 50 stocks pooled and the groups merged, 2 models on all 25 inputs. Answer 1 if their one $c_g$ is positive.
+\end{itemize}
 
-\textbf{E. A ridge that is refitted every morning.} One linear model for the 50 stocks forecasts the raw return from 70 inputs, clipped at $\pm10$ sd. What makes it special is its short memory. Every morning it is refitted with weight $(1+d/90)^{-2}$ on a row that is $d$ calendar days old, so a row from 90 days ago counts a quarter of yesterday's. Its intercept $a$ is not penalized and acts as a slow view of the market. After weeks of falls it turns negative and most answers become 0. The loss is the weighted mean squared error plus $\lambda\big(\rho\sum_{j\in R}\beta_j^2+\sum_{j\notin R}\beta_j^2\big)$, where $R$ holds the 20 inputs on recent moves. Of 180 settings validation chose $\lambda=2$ and $\rho=0.01$ with the 7 night-session inputs.
+\textbf{E. A ridge that is refitted every morning.} A single ridge, trained on the 50 scored stocks only, forecasts the raw return as $\hat r=a+\sum_j\beta_jx_j$ from 70 inputs, which are 63 ratios on the stock and the markets and 7 on the night session of index futures, clipped at $\pm10$ sd. What makes it special is its short memory. Every morning it is refitted on all earlier days with weight $(1+d/90)^{-2}$ on a row that is $d$ calendar days old, so a row from 90 days ago counts a quarter of yesterday's. Its intercept $a$ is not penalized and equals the weighted mean of past returns, so it acts as a slow view of the market. After weeks of falls it turns negative and most answers become 0. The loss is the weighted mean squared error plus $\lambda\big(\rho\sum_{j\in R}\beta_j^2+\sum_{j\notin R}\beta_j^2\big)$, where $R$ holds the 20 inputs on the moves of the last few days. Of 180 settings ($\lambda$, $\rho$, with or without the night inputs) validation chose $\lambda=2$ and $\rho=0.01$ with them.
 
-\textbf{F. Two-layer ensemble.} Here the view of the market is a separate, readable model. The \emph{market layer} is a ridge ($\alpha=100$, no intercept) on 35 market-wide inputs that forecasts the market move $\hat m$. The \emph{stock layer} forecasts $(r-m)/\sigma$ from 41 daily ranks, where $\sigma$ is the stock's own 20-day intraday sd. It averages histogram gradient boosting (720 trees of 4 leaves, learning rate 0.05, at least 10,000 rows per leaf, 3 seeds), extremely randomized trees (200 trees, at least 2,000 rows per leaf) and an MLP (64--32). Its forecast is scaled back by $\sigma$ and centred within the day to give $\hat s$, and the answer is 1 if $\hat m+\hat s>0$.
+\textbf{F. Two-layer ensemble.} Here the view of the market is a separate, readable model. The \emph{market layer} is a ridge ($\alpha=100$, no intercept) that forecasts the market move $\hat m$ from 35 market-wide inputs. The \emph{stock layer} forecasts $(r-m)/\sigma$ from 41 daily ranks, where $\sigma$ is the 20-day sd of the stock's own $r$. It averages histogram gradient boosting, extremely randomized trees and an MLP (64--32). This average is multiplied by $\sigma$ and centred within the day to give $\hat s$, and the answer is 1 if $\hat m+\hat s>0$. As $\hat s$ averages zero within a day, $\hat m$ alone tilts the count of 1s.
 
-\textbf{G. Bagged neural network.} Ten MLPs (64--32, ReLU) each train on a random 70\% of the training days and are averaged. They forecast $r/\sigma$ from 31 ranks and 23 market-wide inputs, clipped like the target at the 1\% and 99\% training quantiles. Training uses Adam ($10^{-3}$, 12 epochs, batches of 1,024, L2 penalty 30).
+\textbf{G. Bagged neural network.} Ten MLPs (64--32, ReLU), each one network for all stocks, are trained on a random 70\% of the training days each, and their outputs are averaged. They forecast $r/\sigma$, with the $\sigma$ of F, from 31 ranks and 23 market-wide inputs, which are clipped like the target at the 1\% and 99\% training quantiles.
 

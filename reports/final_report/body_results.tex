@@ -71,7 +71,7 @@ G & -- & $-0.02$ / 0.27 & 16 s, 29 times & linear in rows & none\\\bottomrule
 
 \textbf{How do the approaches scale?}\label{p:scale} Computing time scales well for all of them. Four times the rows cost A--C 3.0 to 3.4 times the time, and the others are linear in rows (Table~\ref{tab:card}). What differs is whether more data buys more score, and the smallest model, A, and the largest, B, are the two ends.
 \begin{itemize}
-\item \emph{Less history hurts A least and B most.} With a random quarter of the training days A loses only 0.1 \bps, B 1.1 and C 1.6. With an eighth they lose 0.8, 3.5 and 3.0, and B falls \emph{below} A. A has 49 weights to fit, while each leaf of the 1,500 trees of B needs at least 1,000 rows. So B is the right choice for our amount of data, and A becomes the better one when data are scarce.
+\item \emph{Less history hurts A least and B most.} With a random quarter of the training days A loses only 0.1 \bps, B 1.1 and C 1.6. With an eighth they lose 0.8, 3.5 and 3.0, and B falls \emph{below} A. A has 49 weights to fit, while each leaf of the 1,500 trees of B needs at least 1,000 rows. So B suits our amount of data, and A suits scarce data.
 \item \emph{More stocks in training help only up to a point.} In the backtest months of 2022--23, training B on all 100 stocks instead of the 50 scored ones gave $+1.3$ \bps{} ($t$ 1.5). Adding the 500 next most traded stocks hurt ($-2.4$, $t$ $-2.2$). D1 cannot use other stocks at all, as it adds six models per stock, each trained on that stock alone.
 \end{itemize}
 
