@@ -1,7 +1,7 @@
 \begin{tabular}{@{}l rrrrr@{\hspace{7pt}}rrrrr@{\hspace{7pt}}rr@{\hspace{7pt}}rr@{\hspace{7pt}}c@{}}\toprule
 & \multicolumn{5}{c}{Validation (84 days)} & \multicolumn{5}{c}{Test (29 sessions)} & \multicolumn{2}{c}{Test total $=$} & \multicolumn{2}{c}{Test total on} & 1s a day\\
 \cmidrule(r{7pt}){2-6}\cmidrule(r{7pt}){7-11}\cmidrule(r{7pt}){12-13}\cmidrule(r{7pt}){14-15}
-& total & sd & worst & $>$0 & acc. & total & sd & worst & $>$0 & acc. & market & $+$ picking & 26 calm & 3 swans & val / test\\\midrule
+& total & sd & worst & $>$0 & acc. & total & sd & worst & $>$0 & acc. & market & $+$ picking & 26 calm & 3 crashes & val / test\\\midrule
 A\enspace Ridge & $11.03$ & $45$ & $-113$ & $60$ & $51.1$ & $3.62$ & $49$ & $-69$ & $55$ & $48.3$ & $-4.3$ & $7.9$ & $3.3$ & $0.3$ & 29 / 30 \\
 \textbf{B\enspace LightGBM} & $9.27$ & $53$ & $-143$ & $62$ & $51.2$ & $6.13$ & $49$ & $-81$ & $69$ & $50.5$ & $-2.5$ & $8.7$ & $5.1$ & $1.1$ & 27 / 29 \\
 C\enspace MLP & $13.55$ & $54$ & $-155$ & $64$ & $51.8$ & $6.22$ & $58$ & $-56$ & $59$ & $50.7$ & $-3.3$ & $9.5$ & $5.9$ & $0.3$ & 27 / 28 \\

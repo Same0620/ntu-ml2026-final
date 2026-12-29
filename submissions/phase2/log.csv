@@ -1,3 +1,4 @@
 session,run_at,data_through,method,rule,n_up,stale,file
 2026-11-12,2026-11-11T23:44:33,2026-11-11,lgbm_res_bag_g90,gated,31,True,phase2_2026-11-12.csv
 2026-11-16,2026-11-16T08:24:29,2026-11-13,lgbm_res_bag_cap_up,gated_up_cap,31,False,phase2_2026-11-16.csv
+2026-11-24,2026-11-23T22:25:46,,all_1 (manual),none,50,False,phase2_2026-11-24_all1.csv

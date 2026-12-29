@@ -395,3 +395,21 @@ one approach now: the ridge on daily ranks stays (A), and the ridge on the 12 mi
 A ridge, B LightGBM (C above), C MLP (D above), D linear committee (E above), E daily ridge (F above), F two-layer ensemble (G above), G bagged network (H above). Everything above this note keeps the old letters.
 Ranges quoted for the fixed-rule approaches were recomputed without the formula ridge (for example stock picking in the test +7.9 to +9.5 instead of +7.9 to +10.5). The recommendation is unchanged (LightGBM, now B).
 The copy of the committee's code moved from `teammates/E/` to `committee/`.
+
+**Presentation of the report, 2026-12-30 (03:05). No new experiment.**
+- Section 0 now defines the words the report uses for market days: a black swan is a *crash* if the market falls and a *jump* if it rises, every other day is *calm*, and a phase is a *market without trend* or a *falling market*.
+  Of the 23 black swans 15 are crashes and 8 are jumps. Validation has two jumps (Jun 9, Jul 21) and one crash (Jun 26), the test has three crashes.
+- Sections 3 and 4 are rewritten so that each paragraph asks one question and answers it in its first sentence. Lists of single numbers became ranges where the single values are in a table
+  (for example the six approaches on which leaving out black swans changes the backtest by less than 1 bps/day, |t| <= 1.3).
+- One statement is new and was computed for it: paired against LightGBM in the test, only the daily ridge (t 2.1) and the per-stock committee (t -2.0) stand out, and every other approach has |t| below 1.6.
+- The reference list went from 26 to 16 entries. It keeps the methods and packages the seven approaches use and drops the references behind side remarks and failed ideas.
+- `check_report.py` finds a paragraph by its label (`\label{p:...}`) instead of by its heading, so headings can be reworded freely.
+
+**Presentation of the report, 2026-12-30 (03:40). No new experiment.**
+- Sections 1 and 2 are rewritten as running text. Each opens with a small worked example, has numbered subsections, says why an approach exists before its settings, and keeps only the settings needed to rebuild it.
+  The numbers of the tried variants (other targets, XGBoost, CatBoost, attention network, soft-score loss) left the text. The text now says that none was significantly better,
+  and `check_report.py` asserts this (the largest t against the plain version is +1.2, for the MLP with the soft-score loss).
+- Table 1 lists the eight families of the 120 core inputs with their count, examples and share of LightGBM's SHAP values (`tables/importance_family.csv`, the year before the test). A new Table 2 lists the four sources of mined formulas and how many passed (9, 5, 3, 0).
+- Section 5 is the repository link only. Package versions, seeds, the notes on joint scoring and the checks moved to `README.md` ("Versions, seeds and checks").
+- Figure 1 names three lines (LightGBM, daily ridge, all 0s) and draws the other approaches in grey, with black swans as grey bands. Its third panel is now the test total split into market bet and stock picking.
+  Figure 2 shows LightGBM's accuracy per stock, sorted, against the band that coin flips give, on 113 and on 1,083 days, next to the own-model gain in two periods.

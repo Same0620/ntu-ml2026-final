@@ -32,7 +32,7 @@ def main_table():
     L = [r"\begin{tabular}{@{}l rrrrr@{\hspace{7pt}}rrrrr@{\hspace{7pt}}rr@{\hspace{7pt}}rr@{\hspace{7pt}}c@{}}\toprule",
          r"& \multicolumn{5}{c}{Validation (84 days)} & \multicolumn{5}{c}{Test (29 sessions)} & \multicolumn{2}{c}{Test total $=$} & \multicolumn{2}{c}{Test total on} & 1s a day\\",
          r"\cmidrule(r{7pt}){2-6}\cmidrule(r{7pt}){7-11}\cmidrule(r{7pt}){12-13}\cmidrule(r{7pt}){14-15}",
-         r"& total & sd & worst & $>$0 & acc. & total & sd & worst & $>$0 & acc. & market & $+$ picking & 26 calm & 3 swans & val / test\\\midrule"]
+         r"& total & sd & worst & $>$0 & acc. & total & sd & worst & $>$0 & acc. & market & $+$ picking & 26 calm & 3 crashes & val / test\\\midrule"]
     for r in ROWS:
         if r is None:
             L.append(r"\midrule")

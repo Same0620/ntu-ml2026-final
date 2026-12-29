@@ -87,6 +87,25 @@ Every approach is scored from its 0/1 answers with one piece of code and the sam
 `tables/swans_k4.csv` lists the 23 black-swan days (the black-swan rule of Section 0 of the report, k = 4). `check_report.py` stops if the totals differ from those
 of each approach's own code (six decimals).
 
+## Versions, seeds and checks
+
+| Approaches (names in the code) | Software | Random seeds |
+|---|---|---|
+| A, B, C, D and all scoring | Python 3.13, numpy 2.1.3, pandas 2.2.3, scikit-learn 1.6.1, LightGBM 4.6.0, XGBoost 3.1.1, CatBoost 1.2.10, PyTorch 2.9 (CUDA 12.9) | A: none. C (LightGBM): 0-4. D (MLP): 0-2. Random-day control: 0-19 |
+| E (linear committee) | the same environment, `committee/requirements.txt` | 42 |
+| F (daily ridge) | Python 3.12.6, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0 | none |
+| G, D2 (two-layer ensemble, bagged network) | Python 3.10.12, numpy 1.26.4, scikit-learn 1.7.2, the run script needs Linux | G: boosting 0-2, other members 0. D2: networks 0-9, the days of network k drawn with seed 1000 + k |
+
+Networks can differ slightly between GPUs. All data are public and free: unzip the course data, then `scripts/update_data.py` downloads the later days.
+
+- Joint scoring: `team_e.py` runs the committee's code unchanged and `team.py` scores every approach from its 0/1 answers. The totals match each approach's own code to six decimals
+  (`check_report.py` asserts this). For the daily ridge the stored daily scores of its replay are used. Its rebuild (`recency.py`) uses 71 inputs and scores lower in the test (14.5 against 21.9), so the two are kept apart.
+- An automated test rebuilds one day's inputs from data that end the day before and requires them to be identical.
+- Refitting LightGBM for all 58 months reproduced the earlier backtest exactly.
+- The scoring code reproduces the contest site's Phase 1 score of our LightGBM file (13.5 bps/day).
+- Use of AI tools: Claude (Anthropic) wrote much of the code of A to C and of the joint scoring, proposed and ran many of the experiments under our direction, and drafted the report.
+  It also proposed the 34 language-model candidates of the factor mining, seeing 2020-22 results only.
+
 ## Checks
 
 `check_panels.py` (the backtest rows did not change with later downloads), `law.py` (picking = sqrt(2/pi) x correlation x dispersion),

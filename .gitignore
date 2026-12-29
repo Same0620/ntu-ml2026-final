@@ -25,6 +25,8 @@ outputs/experiments/after_hours/data/
 outputs/experiments/nov16/data/
 # Yahoo prices for the pre-open test (python outputs/experiments/preopen/fetch.py)
 outputs/experiments/preopen/data/
+# SEC filing dates and Yahoo AVGO prices (python outputs/experiments/avgo_dec10/analyze.py)
+outputs/experiments/avgo_dec10/data/
 
 # ---- Not for a public repo
 # internship code with credentials: never commit
@@ -43,3 +45,4 @@ secrets/
 
 # run logs (tracebacks carry local paths)
 *.log
+outputs/experiments/report/cache/

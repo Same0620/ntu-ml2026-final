@@ -1,23 +1,29 @@
 \section{The final model: B, bagged LightGBM with the beta-neutral rule}\label{sec:rec}
-We choose from the long record and use the two phases as a check. Neither phase can rank the approaches: the standard error of a total is 4 to 8 points in validation and 3 to 9 in the test.
+We recommend B on the strength of the long backtest. The two contest phases serve only as a check, because the standard error of a total is 4 to 8 points in validation and 3 to 9 in the test.
 
-\textbf{Pros.} (1) Best long record: 13.2 \bps{} over 1,168 days, ahead of A by 3.3 ($t$ 3.8) and of C by 2.2 ($t$ 2.5). It is ahead of D1 by 6.4 on its 1,083 days ($t$ 5.7) and of E* by 7.5 ($t$ 4.0). It is positive in every year and in 97\% of months. (2) Steady: positive in a market without trend and in a crash, with a daily sd near 50 bps where the sign-rule models have 72 to 176. (3) It does not depend on forecasting the market, the one thing none of the seven approaches did reliably. (4) It is cheap enough to refit every morning, needs no imputation or scaling, and changes little with XGBoost or other losses.
+\textbf{Pros.}
+\begin{itemize}
+\item \textbf{Best long record.} B scores 13.2 \bps{} over 1,168 days and is positive in every year and in 97\% of months. It is ahead of A by 3.3 ($t$ 3.8), of C by 2.2 ($t$ 2.5), of D1 by 6.4 on its 1,083 days ($t$ 5.7) and of E* by 7.5 ($t$ 4.0).
+\item \textbf{Steady.} It is positive in a market without trend and in a falling market, with a daily sd near 50 bps where the sign-rule models have 72 to 176.
+\item \textbf{No market forecast needed}, which is the one thing none of the seven approaches did reliably.
+\item \textbf{Cheap and robust.} It fits in 20 s without imputation or scaling and changes little with XGBoost or other losses.
+\end{itemize}
 
-\textbf{Cons.} (1) It was the best in neither phase: behind C, F and A in validation, and behind E, D2, G, F and C in the test. If the next month is another crash, E will win again. (2) No view of the market: against all 0s it left 12.6 points on the table in the test. (3) The edge is small, about 10\% of a perfect score. After allowing for the choices made on the same backtest we expect 11 to 12.5 \bps, and over the 64 configurations tried before the contest an overfitting test in the style of \cite{bailey2017} gives a 12\% chance that we chose an overfitted one. (4) Harder to read than A or E. (5) Its lead over the networks is not settled (1.5 \bps{} over the MLP with the soft-score loss, $t$ 1.8), and F and G have no long backtest: against them the case rests on 113 days.
+\textbf{Cons.}
+\begin{itemize}
+\item \textbf{Best in neither phase.} It is behind C, F and A in validation, and behind E, D2, G, F and C in the test. If the next month is another falling market, E will win again.
+\item \textbf{No view of the market.} Against all 0s it left 12.6 points on the table in the test.
+\item \textbf{A small edge.} Its score is about 10\% of a perfect one. After allowing for the choices made on the same backtest we expect 11 to 12.5 \bps, and over the 64 configurations tried before the contest an overfitting test in the style of \cite{bailey2017} gives a 12\% chance that we chose an overfitted one.
+\item \textbf{Harder to read} than A or E.
+\item \textbf{A lead that is not settled everywhere.} Over the MLP with the soft-score loss it is 1.5 \bps{} ($t$ 1.8). F and G have no long backtest, so against them the case rests on 113 days.
+\end{itemize}
 
-\textbf{When we would choose differently.} If every prediction had to be explained: A. A quarter of the score is lost, but each weight can be read. Someone who trusts a view of the market can put it into the count of 1s and keep B's ranking (Table~\ref{tab:rule}). Next we would try the stock layer of F, the best stock picker in validation, under our fixed rule.
+\textbf{When would we choose differently?} In two cases. If every prediction had to be explained we would take A, which loses a quarter of the score but lets each weight be read. If someone trusts a view of the market, that view can set the count of 1s while B keeps ranking the stocks (Table~\ref{tab:rule}). The next thing we would try is the stock layer of F, the best stock picker in validation, under our fixed rule.
 
-\textbf{Limitations.} The 100 stocks were chosen in 2026, so backtests favour companies that did well. The backtest was used many times. The language model used in the factor mining may know market history after 2022 from its training. All numbers are replays of fixed pipelines on the data available each morning, while our uploads to the contest mixed several models and some manual choices. The test was not blind: we followed the contest live, E is a replay made afterwards, and this analysis was written with the test scores known. But the configurations of A--C and the black-swan rule were written down before any test score was computed, and no choice in this report was made by a test score.
+\textbf{Limitations.} The 100 stocks were chosen in 2026, so backtests favour companies that did well. The backtest was used many times. The language model of the factor mining may know market history after 2022. All numbers are replays of fixed pipelines on the data available each morning, while our uploads to the contest mixed several models and some manual choices. The test was not blind: we followed the contest live, E is a replay made afterwards, and this analysis was written with the test scores known. But the configurations of A--C and the black-swan rule were written down before any test score was computed, and no choice in this report was made by a test score.
 
 \section{Reproducibility}
-\begin{itemize}\sloppy\raggedright
-\item \textbf{Code and data.} A--C and all scoring: \url{https://github.com/Same0620/ntu-ml2026-final}, folder \texttt{outputs/experiments/report/} (\texttt{README.md} lists every command and maps the letters to the scripts, \texttt{PLAN.md} holds every plan and result, and the code of D is in \texttt{committee/}). E: \url{https://github.com/Yangray0124/html_fp}. F, G: \url{https://github.com/Cjien/ML_FinalProject}. All data are public and free. Unzip the course data, then \texttt{scripts/update\_data.py} downloads later days.
-\item \textbf{Versions.} A--D: Python 3.13, numpy 2.1.3, pandas 2.2.3, scikit-learn 1.6.1 \cite{pedregosa2011}, LightGBM 4.6.0, XGBoost 3.1.1, CatBoost 1.2.10, PyTorch 2.9 \cite{paszke2019} (CUDA 12.9). E: Python 3.12.6, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0. F, G: Python 3.10.12, numpy 1.26.4, scikit-learn 1.7.2, and their run script needs Linux.
-\item \textbf{Seeds.} B: 0--4. C: 0--2. D: 42. F: boosting 0--2, other members 0. G: networks 0--9, the days of network $k$ drawn with seed $1000+k$. Random-day control: 0--19. A and E have no randomness. Networks can differ slightly between GPUs.
-\item \textbf{Joint scoring.} \texttt{team\_e.py} runs the code of D unchanged and \texttt{team.py} scores every approach from its 0/1 answers. Its totals equal those of each approach's own code to six decimals: D1 0.102881 (80 days) and 0.016197, F 0.132214 and 0.063956, G $-0.016819$ and 0.124883, all 0s $-0.017129$ and 0.187366. For E we use the stored daily scores of its replay. The rebuild E* uses 71 inputs of the pool and scores lower in the test (14.5 against 21.9), so the two are kept apart.
-\item \textbf{Checks.} An automated test rebuilds one day's inputs from data that end the day before and requires them to be identical. Refitting B for all 58 months reproduced our earlier backtest exactly. Our scoring code reproduces the site's Phase 1 score of our LightGBM file (13.5 \bps). A script recomputes the numbers of this report and looks for each of them in the text.
-\item \textbf{Use of AI tools.} Claude (Anthropic) wrote much of the code of A--C and of the joint scoring, proposed and ran many of the experiments under our direction, and drafted this report. It also proposed the 34 language-model candidates of the factor mining, seeing 2020--22 results only.
-\end{itemize}
+All code is at \url{https://github.com/Same0620/ntu-ml2026-final}. The README in \nolinkurl{outputs/experiments/report/} lists every command, the package versions and the random seeds, and maps the letters of this report to the scripts. Use of AI tools: Claude (Anthropic) wrote much of the code and drafted this report under our direction.
 
 \section{Workload}
 \textcolor{red}{[FILL IN the four names and correct the tasks if needed.]}
